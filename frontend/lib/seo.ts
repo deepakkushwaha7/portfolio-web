@@ -57,7 +57,7 @@ export function personSchema() {
     image: `${SITE_URL}/opengraph-image`,
     jobTitle: 'CTO & AI Architect',
     worksFor: { '@type': 'Organization', name: 'Metis Labs', url: 'https://metislabs.eu' },
-    address: { '@type': 'PostalAddress', addressLocality: 'Bangalore', addressCountry: 'IN' },
+    address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressCountry: 'IN' },
     email: 'kdeepakkushwaha@gmail.com',
     sameAs: [
       'https://www.linkedin.com/in/deepak8896484842/',

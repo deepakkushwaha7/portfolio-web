@@ -23,7 +23,7 @@ const OFFERINGS = [
     title: 'Full-Time Roles',
     description:
       'Open to senior individual contributor and engineering leadership roles at ambitious companies building in AI, SaaS, or deep tech.',
-    highlights: ['Senior IC or Lead roles', 'AI-first products preferred', 'Bangalore or remote', 'Immediate availability'],
+    highlights: ['Senior IC or Lead roles', 'AI-first products preferred', 'Mumbai or remote', 'Immediate availability'],
   },
   {
     tag: 'ADVISORY',

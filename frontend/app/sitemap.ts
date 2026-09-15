@@ -32,22 +32,18 @@ async function fetchJson<T>(path: string): Promise<T> {
 }
 
 function staticEntries(): SitemapEntry[] {
-  const now = new Date()
 
   return STATIC_PUBLIC_PATHS.map((path) => ({
     url: `${SITE_URL}${path}`,
-    lastModified: now,
     changeFrequency: path === '/blog' ? 'daily' : 'weekly',
     priority: path === '/' ? 1 : path === '/mock-interview' ? 0.95 : 0.9,
   }))
 }
 
 function workEntries(): SitemapEntry[] {
-  const now = new Date()
 
   return WORK_CASE_STUDY_SLUGS.map((slug) => ({
     url: `${SITE_URL}/work/${slug}`,
-    lastModified: now,
     changeFrequency: 'monthly',
     priority: 0.8,
   }))

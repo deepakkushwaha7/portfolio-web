@@ -1,184 +1,102 @@
-'use client'
-
-import React, { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { clsx } from 'clsx'
-import { twMerge } from 'tailwind-merge'
-
-const cn = (...inputs: Parameters<typeof clsx>) => twMerge(clsx(inputs))
-
-const NAV_LINKS = [
-  { href: '/work', label: 'Work' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'About' },
-]
-
+"use client";
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+const links = [
+  { href: "/work", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Writing" },
+];
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const pathname = usePathname()
-
-  const handleScroll = useCallback(() => {
-    setScrolled(window.scrollY > 20)
-  }, [])
-
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [handleScroll])
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
-
-  // Prevent body scroll when mobile menu is open
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [mobileOpen])
-
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
   return (
-    <>
-      <header
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300',
-          scrolled
-            ? 'bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/10'
-            : 'bg-transparent'
-        )}
-      >
-        <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
-          {/* Left: Monogram */}
-          <Link
-            href="/"
-            aria-label="Deepak Kushwaha — Home"
-            className="font-serif font-bold text-xl text-[#f5f5f0] tracking-tight hover:opacity-70 transition-opacity"
-          >
-            DK
-          </Link>
-
-          {/* Center: Nav links (desktop) */}
-          <nav className="hidden md:flex items-center gap-10">
-            {NAV_LINKS.map((link) => {
-              const isActive =
-                link.href === '/'
-                  ? pathname === '/'
-                  : pathname.startsWith(link.href)
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    'relative text-sm font-sans tracking-wide transition-colors duration-200',
-                    'after:absolute after:left-0 after:-bottom-0.5 after:h-px after:bg-[#f5f5f0]',
-                    'after:transition-all after:duration-300',
-                    isActive
-                      ? 'text-[#f5f5f0] after:w-full'
-                      : 'text-[#f5f5f0]/60 hover:text-[#f5f5f0] after:w-0 hover:after:w-full'
-                  )}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-          </nav>
-
-          {/* Right: CTA + hamburger */}
-          <div className="flex items-center gap-4">
+    <header className="studio-nav">
+      <div className="wrap nav-inner">
+        <Link
+          href="/"
+          className="studio-logo"
+          aria-label="Deepak Kushwaha home"
+          onClick={() => setOpen(false)}
+        >
+          d<span>k</span>
+          <i />{" "}
+          <span className="logo-name">
+            DEEPAK
+            <br />
+            KUSHWAHA
+          </span>
+        </Link>
+        <nav aria-label="Main navigation" className="desktop-nav">
+          {links.map((link) => (
             <Link
-              href="/mock-interview"
-              className={cn(
-                'hidden md:inline-flex items-center px-4 py-1.5 text-sm font-sans font-medium',
-                'border border-[#f5f5f0]/60 text-[#f5f5f0] rounded-none',
-                'transition-all duration-200',
-                'hover:bg-[#f5f5f0] hover:text-[#0a0a0a] hover:border-[#f5f5f0]'
-              )}
+              key={link.href}
+              href={link.href}
+              aria-current={pathname.startsWith(link.href) ? "page" : undefined}
             >
-              Book Interview
+              {link.label}
             </Link>
-
-            {/* Hamburger — mobile only */}
-            <button
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((v) => !v)}
-              className="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-1.5 group -mr-1.5"
-            >
-              <span
-                className={cn(
-                  'block h-px w-6 bg-[#f5f5f0] transition-all duration-300 origin-center',
-                  mobileOpen ? 'rotate-45 translate-y-[4px]' : ''
-                )}
-              />
-              <span
-                className={cn(
-                  'block h-px w-6 bg-[#f5f5f0] transition-all duration-300',
-                  mobileOpen ? 'opacity-0 w-0' : ''
-                )}
-              />
-              <span
-                className={cn(
-                  'block h-px w-6 bg-[#f5f5f0] transition-all duration-300 origin-center',
-                  mobileOpen ? '-rotate-45 -translate-y-[10px]' : ''
-                )}
-              />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile full-screen overlay */}
-      <div
-        className={cn(
-          'fixed inset-0 z-40 bg-[#0a0a0a] flex flex-col transition-transform duration-400 md:hidden',
-          mobileOpen ? 'translate-x-0' : 'translate-x-full'
-        )}
-        aria-hidden={!mobileOpen}
-      >
-        <div className="flex flex-col justify-center items-center h-full gap-10 px-8">
-          {NAV_LINKS.map((link, i) => {
-            const isActive =
-              link.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(link.href)
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'font-serif text-4xl sm:text-5xl font-bold transition-all duration-200',
-                  'border-b border-transparent',
-                  isActive
-                    ? 'text-[#f5f5f0]'
-                    : 'text-[#f5f5f0]/50 hover:text-[#f5f5f0]'
-                )}
-                style={{ transitionDelay: mobileOpen ? `${i * 60}ms` : '0ms' }}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
-
-          <Link
-            href="/mock-interview"
-            className={cn(
-              'mt-6 inline-flex items-center px-8 py-3 text-base font-sans font-medium',
-              'border border-[#f5f5f0] text-[#f5f5f0]',
-              'hover:bg-[#f5f5f0] hover:text-[#0a0a0a] transition-all duration-200'
-            )}
-          >
-            Book Interview
-          </Link>
-        </div>
+          ))}
+          <a href="/Deepak_Kushwaha_Resume_2026.docx" download>
+            Resume <ArrowUpRight size={13} />
+          </a>
+        </nav>
+        <Link href="/hire" className="nav-contact">
+          Let’s talk <ArrowUpRight size={16} />
+        </Link>
+        <button
+          ref={toggle}
+          className="menu-toggle"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
-    </>
-  )
+      {open && (
+        <nav
+          id="mobile-nav"
+          className="mobile-nav"
+          aria-label="Mobile navigation"
+        >
+          {[
+            ...links,
+            { href: "/hire", label: "Let’s talk" },
+            { href: "/mock-interview", label: "Mock interview" },
+          ].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+              <ArrowUpRight size={18} />
+            </Link>
+          ))}
+          <a
+            href="/Deepak_Kushwaha_Resume_2026.docx"
+            download
+            onClick={() => setOpen(false)}
+          >
+            Download resume <ArrowUpRight size={18} />
+          </a>
+        </nav>
+      )}
+    </header>
+  );
 }

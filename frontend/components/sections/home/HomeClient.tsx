@@ -1,562 +1,398 @@
-'use client'
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  Download,
+  Layers3,
+  Workflow,
+  Users,
+  Globe2,
+} from "lucide-react";
 
-import React, { useState, useEffect } from 'react'
-import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ArrowDown, ArrowRight } from 'lucide-react'
-import MagneticButton from '@/components/ui/MagneticButton'
-import AnimatedCounter from '@/components/ui/AnimatedCounter'
-import MarqueeStrip from '@/components/ui/MarqueeStrip'
-import BentoGrid from '@/components/ui/BentoGrid'
-
-// Dynamically import heavy Three.js scene — no SSR
-const HeroScene = dynamic(() => import('@/components/three/HeroScene'), {
-  ssr: false,
-  loading: () => <div className="absolute inset-0 bg-[#0a0a0a]" />,
-})
-
-// ─── Static data ──────────────────────────────────────────────────────────────
-
-const TYPEWRITER_TEXTS = [
-  'Building AI-Native Products',
-  'Scaling SaaS Platforms',
-  'Leading Engineering Teams',
-  '9+ Years · 20+ Products · Millions of Users',
-]
-
-const MARQUEE_ITEMS = [
-  'RAG Pipelines',
-  'LangChain',
-  'GPT-4',
-  'Multi-Agent Systems',
-  'Kubernetes',
-  'Next.js',
-  'Python',
-  'Django',
-  'AWS',
-  'Vector DBs',
-  'System Design',
-  'AI Architecture',
-]
-
-const STATS = [
-  { value: 9, suffix: '+', label: 'Years Experience' },
-  { value: 20, suffix: '+', label: 'Products Shipped' },
-  { value: 35, suffix: '+', label: 'Team Members Led' },
-]
-
-const FEATURED_PROJECTS = [
+const projects = [
   {
-    slug: 'metis-labs',
-    category: 'CUSTOM SOFTWARE · AI',
-    company: 'Metis Labs',
-    tagline:
-      'Software, opened. Utrecht-based custom software studio — automation, AI features, and MVPs built in the open.',
-    tech: ['LLM Orchestration', 'RAG', 'Python', 'TypeScript', 'Kubernetes'],
-    dateRange: 'Jul 2026 – Present',
+    name: "BrandHub",
+    company: "METIS LABS / THE BRANDING CLUB",
+    description:
+      "From complex operations to one connected platform. Multi-tenant order management, fulfilment, ERP and payments.",
+    metric: "100K",
+    unit: "read / write operations per second",
+    tags: ["SaaS architecture", "ERP integrations"],
+    slug: "the-branding-club",
+    style: "brand",
+    number: "01",
   },
   {
-    slug: 'the-branding-club',
-    category: 'AI PRODUCT',
-    company: 'The Branding Club',
-    tagline:
-      'AI-powered brand intelligence platform — GPT-4 integrations, RAG pipelines, and multi-tenant SaaS architecture.',
-    tech: ['GPT-4', 'RAG', 'Next.js', 'Django', 'Pinecone', 'AWS'],
-    dateRange: 'May 2024 – Jun 2026',
+    name: "Koper",
+    company: "METIS LABS",
+    description:
+      "Making enterprise AI spend understandable. Architecture for AI cost governance, provider choice and a self-hosted LLM gateway.",
+    metric: "15",
+    unit: "AI providers evaluated",
+    tags: ["AI governance", "Platform strategy"],
+    slug: "metis-labs",
+    style: "koper",
+    number: "02",
   },
   {
-    slug: 'ceodekho',
-    category: 'SAAS PLATFORM',
-    company: 'Ceodekho',
-    tagline:
-      'Executive discovery and intelligence platform for Indian startups. Full-stack architecture, advanced search, recommendation engine.',
-    tech: ['React', 'Python', 'Elasticsearch', 'PostgreSQL', 'Kafka'],
-    dateRange: 'Dec 2023 – Jun 2024',
+    name: "CeoDekho",
+    company: "CO-FOUNDER & CTO",
+    description:
+      "An AI-native publishing platform with agentic content workflows and cost-conscious, multi-tenant infrastructure.",
+    metric: "80%",
+    unit: "less content production time",
+    tags: ["Agentic AI", "Next.js"],
+    slug: "ceodekho",
+    style: "ceo",
+    number: "03",
   },
-  {
-    slug: 'turno',
-    category: 'MARKETPLACE',
-    company: 'Turno',
-    tagline:
-      'Electric vehicle marketplace platform. Scaled to millions of users with Kubernetes orchestration and real-time bidding engine.',
-    tech: ['React', 'Django', 'Kubernetes', 'Redis', 'PostgreSQL', 'AWS'],
-    dateRange: 'May 2022 – Dec 2023',
-  },
-]
-
-const BENTO_ITEMS = [
-  {
-    title: 'LLM Integration',
-    description: 'GPT-4, Claude, Gemini, Mistral, LLaMA',
-    size: 'medium' as const,
-  },
-  {
-    title: 'RAG Pipelines',
-    description: 'Vector DBs (Pinecone, Weaviate, pgvector), LangChain, LlamaIndex',
-    size: 'large' as const,
-  },
-  {
-    title: 'Eval & Observability',
-    description: 'LangSmith, Helicone, Braintrust',
-    size: 'small' as const,
-  },
-  {
-    title: 'AI Infrastructure',
-    description: 'vLLM, token optimization, fine-tuning',
-    size: 'small' as const,
-  },
-  {
-    title: 'Full-Stack',
-    description: 'React, Next.js, Django, Python, TypeScript',
-    size: 'medium' as const,
-  },
-  {
-    title: 'Cloud & DevOps',
-    description: 'AWS, Kubernetes, Kafka, Docker, CI/CD',
-    size: 'wide' as const,
-  },
-  {
-    title: 'Responsible AI',
-    description: 'Bias auditing, PII handling, EU AI Act',
-    size: 'small' as const,
-  },
-]
-
-const BLOG_POSTS = [
-  {
-    slug: 'building-rag-pipelines-at-scale',
-    date: 'Mar 28, 2025',
-    title: 'Building RAG Pipelines at Scale: Lessons from Production',
-    excerpt:
-      'What nobody tells you about retrieval-augmented generation when you move from prototype to production: chunking strategies, re-ranking, and eval loops that actually catch regressions.',
-  },
-  {
-    slug: 'ai-native-product-architecture',
-    date: 'Feb 14, 2025',
-    title: 'AI-Native Product Architecture: Beyond the ChatGPT Wrapper',
-    excerpt:
-      'A framework for building products where AI is the core — not a feature bolted on. Covering LLM routing, fallback chains, observability, and cost control at scale.',
-  },
-  {
-    slug: 'engineering-leadership-remote-india',
-    date: 'Jan 5, 2025',
-    title: 'Engineering Leadership in Remote-First Indian Startups',
-    excerpt:
-      'Nine years of hard-won lessons on building high-performing distributed teams — hiring for ownership, async-first culture, and why velocity is a lagging indicator.',
-  },
-]
-
-// ─── Typewriter hook ──────────────────────────────────────────────────────────
-
-function useTypewriter(texts: string[], speed = 55, pauseMs = 2200) {
-  const [displayed, setDisplayed] = useState('')
-  const [textIdx, setTextIdx] = useState(0)
-  const [charIdx, setCharIdx] = useState(0)
-  const [deleting, setDeleting] = useState(false)
-
-  useEffect(() => {
-    const current = texts[textIdx]
-    let timeout: ReturnType<typeof setTimeout>
-
-    if (!deleting && charIdx <= current.length) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, charIdx))
-        setCharIdx((c) => c + 1)
-      }, speed)
-    } else if (!deleting && charIdx > current.length) {
-      timeout = setTimeout(() => setDeleting(true), pauseMs)
-    } else if (deleting && charIdx > 0) {
-      timeout = setTimeout(() => {
-        setDisplayed(current.slice(0, charIdx - 1))
-        setCharIdx((c) => c - 1)
-      }, speed / 2)
-    } else {
-      setDeleting(false)
-      setTextIdx((i) => (i + 1) % texts.length)
-    }
-
-    return () => clearTimeout(timeout)
-  }, [charIdx, deleting, textIdx, texts, speed, pauseMs])
-
-  return displayed
-}
-
-// ─── Hero heading word animation ─────────────────────────────────────────────
-
-const wordVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      delay: i * 0.08,
-      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-    },
-  }),
-}
-
-// ─── Component ───────────────────────────────────────────────────────────────
+];
+const faqs = [
+  [
+    "Who is Deepak Kushwaha?",
+    "Deepak Kushwaha is a Mumbai-based CTO and hands-on engineering leader with 9+ years of experience building B2B SaaS. He is Chief Technology Officer at Metis Labs B.V., leading technology strategy and delivery for BrandHub and Koper across the Netherlands and India.",
+  ],
+  [
+    "What does Deepak specialise in?",
+    "His work spans multi-tenant SaaS architecture, agentic AI, RAG pipelines, LLM evaluation and cost governance, ERP and payment integrations, and building engineering organisations. His stack includes Python, Django, TypeScript, React, Next.js, AWS and Kubernetes.",
+  ],
+  [
+    "How can we work together?",
+    "Get in touch to discuss technology strategy, AI architecture, SaaS engineering or leadership advisory. Engineers can also book a mock interview covering system design, AI and engineering leadership.",
+  ],
+];
 
 export default function HomeClient() {
-  const typewriterText = useTypewriter(TYPEWRITER_TEXTS)
-
   return (
-    <>
-      {/* ── SECTION 1: HERO ─────────────────────────────────────────────────── */}
-      <section className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden">
-        {/* Three.js canvas — behind text */}
-        <div className="absolute inset-0 z-0">
-          <HeroScene />
-        </div>
-
-        {/* Gradient vignette */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0a0a0a]/60 via-transparent to-[#0a0a0a]/80 pointer-events-none" />
-
-        {/* Centered content */}
-        <div className="relative z-[2] flex flex-col items-center text-center px-6 w-full max-w-5xl mx-auto">
-          {/* Label */}
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-mono text-xs tracking-[0.3em] text-[#f5f5f0]/50 uppercase mb-8"
-          >
-            CTO &amp; AI Architect
-          </motion.p>
-
-          {/* Main heading — single h1 wrapping both words */}
-          <h1 className="display text-[#f5f5f0] font-serif font-black uppercase leading-none mb-4">
-            {['DEEPAK', 'KUSHWAHA'].map((word, i) => (
-              <div key={word} className="overflow-hidden">
-                <motion.span
-                  custom={i}
-                  initial="hidden"
-                  animate="visible"
-                  variants={wordVariants}
-                  className="block"
-                >
-                  {word}
-                </motion.span>
-              </div>
-            ))}
+    <div className="portfolio-home">
+      <section className="studio-hero wrap" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <div className="eyebrow">
+            <span className="status-dot" /> CTO AT METIS LABS · BUILDER AT HEART
+          </div>
+          <h1 id="hero-title">
+            Turning bold
+            <br />
+            ideas into
+            <br />
+            <span>real impact.</span>
           </h1>
-
-          {/* Typewriter */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9, duration: 0.5 }}
-            className="h-8 flex items-center mb-10"
-          >
-            <p className="font-mono text-sm md:text-base text-[#f5f5f0]/60 tracking-wide">
-              {typewriterText}
-              <span className="animate-blink">|</span>
-            </p>
-          </motion.div>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center gap-4"
-          >
-            <MagneticButton>
-              <Link
-                href="/work"
-                className="inline-flex items-center px-8 py-3.5 bg-[#f5f5f0] text-[#0a0a0a] font-sans font-semibold text-sm tracking-wide hover:bg-white transition-colors duration-200"
-              >
-                See My Work
-              </Link>
-            </MagneticButton>
-            <MagneticButton>
-              <Link
-                href="/mock-interview"
-                className="inline-flex items-center px-8 py-3.5 border border-[#f5f5f0]/60 text-[#f5f5f0] font-sans font-semibold text-sm tracking-wide hover:bg-[#f5f5f0]/10 transition-colors duration-200"
-              >
-                Book Mock Interview
-              </Link>
-            </MagneticButton>
-          </motion.div>
+          <p className="hero-intro">
+            I’m <strong>Deepak Kushwaha.</strong> I build AI-native products,
+            <br className="desktop-break" /> scale engineering teams, and make
+            complex things work.
+          </p>
+          <div className="hero-actions">
+            <a className="studio-button primary" href="#selected-work">
+              Explore my work <ArrowUpRight size={18} />
+            </a>
+            <a
+              className="studio-button secondary"
+              href="/Deepak_Kushwaha_Resume_2026.docx"
+              download
+            >
+              Resume <Download size={16} />
+            </a>
+          </div>
+          <div className="hero-location">
+            <Globe2 size={14} /> Mumbai, India <span>·</span> Building across
+            borders
+          </div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.6, duration: 0.6 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[2] flex flex-col items-center gap-2"
+        <div
+          className="architecture-art"
+          role="img"
+          aria-label="Illustration of connected product, AI and engineering systems"
         >
-          <span className="font-mono text-[10px] tracking-[0.25em] text-[#f5f5f0]/30 uppercase">
-            Scroll
-          </span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-          >
-            <ArrowDown size={14} className="text-[#f5f5f0]/30" />
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* ── SECTION 2: MARQUEE STRIP ─────────────────────────────────────────── */}
-      <section className="w-full overflow-hidden border-t border-b border-white/10 py-4">
-        <MarqueeStrip items={MARQUEE_ITEMS} />
-      </section>
-
-      {/* ── SECTION 3: NUMBERS ───────────────────────────────────────────────── */}
-      <section className="py-24 px-6 border-b border-white/10">
-        <div className="max-w-5xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4">
-            {STATS.map((stat, index) => (
-              <div
-                key={stat.label}
-                className={[
-                  'flex flex-col items-center px-4 sm:px-6 py-6 border-white/10',
-                  // Right border: col-1 always, col-2 only on desktop
-                  index % 2 === 0 ? 'border-r' : 'md:border-r',
-                  // Bottom border: row-1 only on mobile
-                  index < 2 ? 'border-b md:border-b-0' : '',
-                ].join(' ')}
-              >
-                <div className="font-serif font-black text-4xl sm:text-5xl md:text-6xl text-[#f5f5f0] leading-none mb-3">
-                  <AnimatedCounter
-                    value={stat.value}
-                    suffix={stat.suffix}
-                    duration={1.8}
-                  />
-                </div>
-                <p className="font-mono text-xs text-[#f5f5f0]/40 tracking-widest uppercase text-center">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
-
-            {/* 100M+ Users column — index 3: right col, row 2 → no right border */}
-            <div className="flex flex-col items-center px-4 sm:px-6 py-6 border-white/10">
-              <div className="font-serif font-black text-4xl sm:text-5xl md:text-6xl text-[#f5f5f0] leading-none mb-3">
-                <AnimatedCounter value={100} suffix="M+" duration={2} />
-              </div>
-              <p className="font-mono text-xs text-[#f5f5f0]/40 tracking-widest uppercase text-center">
-                Users Served
-              </p>
+          <div className="art-grid" />
+          <div className="orbit orbit-one" />
+          <div className="orbit orbit-two" />
+          <div className="orbit orbit-three" />
+          <div className="art-label">IDEA → ARCHITECTURE → IMPACT</div>
+          <div className="core-shadow" />
+          <div className="architecture-core">
+            <Layers3 strokeWidth={0.8} />
+            <span>BUILD. SCALE. REPEAT.</span>
+          </div>
+          <div className="system-node node-ai">
+            <span className="node-icon">✳</span>
+            <div>
+              <small>INTELLIGENCE LAYER</small>
+              <strong>AI-native systems</strong>
+            </div>
+            <span className="node-dot" />
+          </div>
+          <div className="system-node node-product">
+            <Layers3 size={21} />
+            <div>
+              <small>PRODUCT LAYER</small>
+              <strong>Ideas → production</strong>
             </div>
           </div>
+          <div className="system-node node-team">
+            <Users size={21} />
+            <div>
+              <small>PEOPLE LAYER</small>
+              <strong>Teams that deliver</strong>
+            </div>
+          </div>
+          <div className="art-coordinate">19.0760° N / 72.8777° E</div>
+          <div className="art-caption">
+            <span className="status-dot" /> ENGINEERED FOR WHAT’S NEXT
+          </div>
+        </div>
+        <div className="hero-bottom">
+          <span>STRATEGY MEETS HANDS-ON ENGINEERING</span>
+          <a href="#impact">
+            A little further down <ArrowDown size={14} />
+          </a>
         </div>
       </section>
-
-      {/* ── SECTION 4: SELECTED WORK ──────────────────────────────────────────── */}
-      <section className="py-24 px-6 border-b border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="font-mono text-xs text-[#f5f5f0]/40 tracking-[0.3em] uppercase mb-12">
-            Selected Work
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10">
-            {FEATURED_PROJECTS.map((project) => (
-              <div
-                key={project.slug}
-                className="group relative bg-[#0a0a0a] border border-white/10 p-8 hover:border-white/40 transition-all duration-300"
-              >
-                <p className="font-mono text-[10px] tracking-[0.25em] text-[#f5f5f0]/30 uppercase mb-4">
-                  {project.category} &nbsp;·&nbsp; {project.dateRange}
-                </p>
-                <h3 className="font-serif text-3xl font-bold text-[#f5f5f0] mb-3 leading-tight">
-                  {project.company}
+      <section className="impact-strip" id="impact" aria-label="Career impact">
+        <div className="wrap impact-grid">
+          {[
+            ["9+", "YEARS BUILDING"],
+            ["20+", "PRODUCTS SHIPPED"],
+            ["20", "PERSON ENGINEERING ORG"],
+            ["5", "VENTURES SHAPED"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <strong>
+                {value}
+                <span>↗</span>
+              </strong>
+              <small>{label}</small>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="company-strip wrap" aria-label="Career organisations">
+        <span>A JOURNEY THROUGH</span>
+        <div>Metis Labs</div>
+        <div>the branding club.</div>
+        <div>Intellectyx</div>
+        <div>turno</div>
+        <div>
+          Tally<span className="lime">.</span>
+        </div>
+      </section>
+      <section className="studio-section wrap" id="selected-work">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">01 / SELECTED WORK</p>
+            <h2>
+              Built with purpose.
+              <br />
+              <span>Measured by impact.</span>
+            </h2>
+          </div>
+          <Link className="text-link" href="/work">
+            All case studies <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <div className="project-grid">
+          {projects.map((project) => (
+            <Link
+              href={`/work/${project.slug}`}
+              className={`project-card ${project.style}`}
+              key={project.name}
+            >
+              <div className="project-visual">
+                <span className="project-number">
+                  {project.number} / PRODUCT ENGINEERING
+                </span>
+                <div className="product-wordmark">
+                  {project.name}
+                  <span>↗</span>
+                </div>
+                <div className="product-lines" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div className="project-result">
+                  <strong>{project.metric}</strong>
+                  <span>{project.unit}</span>
+                </div>
+              </div>
+              <div className="project-info">
+                <small>{project.company}</small>
+                <h3>
+                  {project.name}
+                  <ArrowUpRight size={21} />
                 </h3>
-                <p className="font-sans text-sm text-[#f5f5f0]/50 leading-relaxed mb-6">
-                  {project.tagline}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tech.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono text-[10px] px-2 py-1 border border-white/10 text-[#f5f5f0]/40 tracking-wide"
-                    >
-                      {tag}
-                    </span>
+                <p>{project.description}</p>
+                <div className="project-tags">
+                  {project.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
                   ))}
                 </div>
-                <Link
-                  href={`/work/${project.slug}`}
-                  aria-label={`View case study: ${project.company}`}
-                  className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f5f0] md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 tracking-wide"
-                >
-                  View Case Study <ArrowRight size={12} />
-                </Link>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-10 text-right">
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f5f0]/50 hover:text-[#f5f5f0] transition-colors duration-200 tracking-wide group"
-            >
-              View All Work
-              <ArrowRight
-                size={12}
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="studio-section expertise-section">
+        <div className="wrap expertise-layout">
+          <div>
+            <p className="eyebrow">02 / HOW I THINK</p>
+            <h2>
+              The big picture.
+              <br />
+              <span>The small details.</span>
+            </h2>
+            <p className="section-description">
+              Great technology connects business ambition with thoughtful
+              execution. I work across the whole journey.
+            </p>
+            <Link className="text-link" href="/about">
+              More about me <ArrowUpRight size={17} />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 5: BENTO GRID ─────────────────────────────────────────────── */}
-      <section className="py-24 px-6 border-b border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <p className="font-mono text-xs text-[#f5f5f0]/40 tracking-[0.3em] uppercase mb-4">
-            AI &amp; Engineering Expertise
-          </p>
-          <h2 className="headline font-serif text-[#f5f5f0] mb-12">
-            Built for the AI Era
-          </h2>
-          <BentoGrid items={BENTO_ITEMS} />
-        </div>
-      </section>
-
-      {/* ── SECTION 6: LATEST FROM BLOG ──────────────────────────────────────── */}
-      <section className="py-24 px-6 border-b border-white/10">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="font-mono text-xs text-[#f5f5f0]/40 tracking-[0.3em] uppercase mb-12">
-            Latest Thoughts
-          </h2>
-          <div className="flex flex-col divide-y divide-white/10">
-            {BLOG_POSTS.map((post) => (
-              <article key={post.slug} className="group py-10 first:pt-0">
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                  <div className="flex-1">
-                    <p className="font-mono text-[10px] text-[#f5f5f0]/30 tracking-widest uppercase mb-3">
-                      {post.date}
-                    </p>
-                    <h3 className="font-serif text-2xl md:text-3xl font-bold text-[#f5f5f0] leading-snug mb-3 group-hover:text-[#f5f5f0]/80 transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="font-sans text-sm text-[#f5f5f0]/40 leading-relaxed line-clamp-2">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                  <div className="shrink-0 md:pt-8">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      aria-label={`Read: ${post.title}`}
-                      className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f5f0]/40 hover:text-[#f5f5f0] transition-colors duration-200 tracking-wide group/link"
-                    >
-                      Read
-                      <ArrowRight
-                        size={12}
-                        className="transition-transform duration-200 group-hover/link:translate-x-1"
-                      />
-                    </Link>
-                  </div>
+          <div className="expertise-list">
+            {[
+              {
+                Icon: Workflow,
+                title: "AI that earns its place",
+                text: "Agentic workflows, RAG and LLM evaluation. Intelligence designed around real problems, with quality and cost built in.",
+              },
+              {
+                Icon: Layers3,
+                title: "Architecture for the next chapter",
+                text: "Multi-tenant SaaS, event-driven systems and integrations that turn operational complexity into dependable products.",
+              },
+              {
+                Icon: Users,
+                title: "People are the multiplier",
+                text: "Building teams from zero, raising the hiring bar, and creating career frameworks that help engineers grow.",
+              },
+            ].map(({ Icon, title, text }, i) => (
+              <article key={title}>
+                <span className="expertise-icon">
+                  <Icon size={22} />
+                </span>
+                <div>
+                  <small>0{i + 1}</small>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
                 </div>
+                <ArrowUpRight size={17} />
               </article>
             ))}
           </div>
-          <div className="mt-6">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f5f0]/40 hover:text-[#f5f5f0] transition-colors duration-200 tracking-wide group"
-            >
-              View All Posts
-              <ArrowRight
-                size={12}
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
         </div>
       </section>
-
-      {/* ── SECTION 7: MOCK INTERVIEW CTA ─────────────────────────────────────── */}
-      <section className="bg-[#f5f5f0] text-[#0a0a0a] py-24 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-center">
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.3em] text-[#0a0a0a]/40 uppercase mb-6">
-                Mock Interviews
-              </p>
-              <h2 className="headline font-serif font-bold text-[#0a0a0a] mb-6 leading-tight">
-                Ready to Level Up Your Interview Game?
-              </h2>
-              <p className="font-sans text-base text-[#0a0a0a]/60 leading-relaxed mb-8">
-                A focused 60-minute 1:1 session with Deepak — covering the topics that
-                actually show up in senior engineering and AI architect interviews.
-              </p>
-              <ul className="flex flex-col gap-2">
-                {[
-                  'System Design',
-                  'DSA & Algorithms',
-                  'AI / ML Concepts',
-                  'Behavioral & Leadership',
-                  'Written Feedback Report',
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-3 font-mono text-sm text-[#0a0a0a]/70">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0a0a0a]/40 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="flex flex-col items-center md:items-end text-center md:text-right">
-              <span className="font-serif font-black text-6xl sm:text-7xl md:text-8xl text-[#0a0a0a] leading-none mb-2">
-                Free
-              </span>
-              <p className="font-mono text-sm text-[#0a0a0a]/50 mb-8 tracking-wide">
-                limited slots &nbsp;·&nbsp; 60 minutes &nbsp;·&nbsp; 1:1 with Deepak
-              </p>
-              <MagneticButton>
-                <Link
-                  href="/mock-interview"
-                  className="inline-flex items-center px-10 py-4 bg-[#0a0a0a] text-[#f5f5f0] font-sans font-semibold text-sm tracking-wide hover:bg-[#1a1a1a] transition-colors duration-200"
-                >
-                  Book Your Slot
-                </Link>
-              </MagneticButton>
-            </div>
+      <section className="studio-section wrap journey">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">03 / THE JOURNEY</p>
+            <h2>
+              Always building.
+              <br />
+              <span>Always moving forward.</span>
+            </h2>
           </div>
+          <a
+            className="text-link"
+            href="https://www.linkedin.com/in/deepak8896484842/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Connect on LinkedIn <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <div className="career-list">
+          {[
+            [
+              "2026 — NOW",
+              "Metis Labs B.V.",
+              "Chief Technology Officer",
+              "Technology strategy for BrandHub & Koper. Previously Head of Engineering, Jan–Jul 2026.",
+            ],
+            [
+              "2024 — 2026",
+              "The Branding Club",
+              "Head of Engineering & AI Architect",
+              "Built a 20-person engineering organisation and the foundations of BrandHub.",
+            ],
+            [
+              "2017 — 2024",
+              "From founder to technical leader",
+              "PixelAI · Tally · Wizcommerce · Turno · Intellectyx",
+              "Products, platforms and ventures. Nine years of learning by shipping.",
+            ],
+          ].map(([date, company, role, text]) => (
+            <article key={company}>
+              <small>{date}</small>
+              <div>
+                <h3>{company}</h3>
+                <p>{role}</p>
+              </div>
+              <p>{text}</p>
+            </article>
+          ))}
         </div>
       </section>
-
-      {/* ── SECTION 8: HIRE ME CTA ────────────────────────────────────────────── */}
-      <section className="py-32 px-6 flex flex-col items-center text-center">
-        <div className="max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 font-mono text-xs text-[#f5f5f0]/50 tracking-widest uppercase mb-10">
-            <span className="w-2 h-2 rounded-full bg-[#f5f5f0]/60 animate-pulse" />
-            Open to Opportunities
-          </div>
-          <h2 className="headline font-serif font-bold text-[#f5f5f0] mb-6">
-            Let&rsquo;s Build Something Exceptional
+      <section className="wrap mentoring">
+        <div>
+          <p className="eyebrow">A LITTLE GUIDANCE GOES A LONG WAY</p>
+          <h2>
+            Your next chapter
+            <br />
+            starts with a conversation.
           </h2>
-          <p className="font-sans text-base text-[#f5f5f0]/40 leading-relaxed mb-12">
-            Available for contract, full-time, and advisory roles in AI architecture
-            and engineering leadership.
+          <p>
+            Preparing for a senior engineering role? Let’s work through system
+            design, AI and leadership in a focused mock interview.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <MagneticButton>
-              <a
-                href="/Deepak2026resume.pdf"
-                download
-                className="inline-flex items-center px-8 py-3.5 border border-[#f5f5f0]/30 text-[#f5f5f0] font-sans font-medium text-sm tracking-wide hover:border-[#f5f5f0]/70 hover:bg-[#f5f5f0]/5 transition-all duration-200"
-              >
-                Download Resume
-              </a>
-            </MagneticButton>
-            <MagneticButton>
-              <Link
-                href="/hire"
-                className="inline-flex items-center px-8 py-3.5 bg-[#f5f5f0] text-[#0a0a0a] font-sans font-semibold text-sm tracking-wide hover:bg-white transition-colors duration-200"
-              >
-                Send Enquiry
-              </Link>
-            </MagneticButton>
-          </div>
+        </div>
+        <Link className="studio-button primary" href="/mock-interview">
+          Book a mock interview <ArrowUpRight size={18} />
+        </Link>
+      </section>
+      <section className="studio-section wrap faq-section">
+        <div>
+          <p className="eyebrow">04 / A FEW QUICK ANSWERS</p>
+          <h2>
+            Good questions.
+            <br />
+            <span>Clear answers.</span>
+          </h2>
+        </div>
+        <div>
+          {faqs.map(([question, answer]) => (
+            <details key={question}>
+              <summary>
+                {question}
+                <span>+</span>
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
         </div>
       </section>
-    </>
-  )
+      <section className="contact-section wrap">
+        <p className="eyebrow">
+          <span className="status-dot" /> LET’S MAKE SOMETHING MATTER
+        </p>
+        <h2>
+          Big idea?
+          <br />
+          <a href="mailto:kdeepakkushwaha@gmail.com">
+            Let’s build it. <ArrowUpRight />
+          </a>
+        </h2>
+        <div>
+          <a className="text-link" href="mailto:kdeepakkushwaha@gmail.com">
+            kdeepakkushwaha@gmail.com <ArrowUpRight size={17} />
+          </a>
+          <Link className="text-link" href="/hire">
+            Start a conversation <ArrowUpRight size={17} />
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
 }

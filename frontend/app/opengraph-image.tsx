@@ -47,7 +47,7 @@ export default function OgImage() {
             left: 0,
             right: 0,
             height: '3px',
-            background: 'linear-gradient(90deg, #f5f5f0 0%, rgba(245,245,240,0.2) 100%)',
+            background: 'linear-gradient(90deg, #d4f77d 0%, rgba(245,245,240,0.2) 100%)',
           }}
         />
 
@@ -107,7 +107,7 @@ export default function OgImage() {
               {[
                 ['9+', 'YEARS'],
                 ['20+', 'PRODUCTS'],
-                ['100M+', 'USERS'],
+                ['20', 'TEAM MEMBERS'],
               ].map(([value, label]) => (
                 <div
                   key={label}

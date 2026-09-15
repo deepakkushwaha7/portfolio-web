@@ -6,15 +6,15 @@ import { SITE_URL } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'About Deepak Kushwaha | CTO & AI Architect',
   description:
-    'Deepak Kushwaha — CTO at Metis Labs and AI Architect with 9+ years at Tally Solutions, Turno, Ceodekho, and The Branding Club. Expert in RAG pipelines, LangChain, system design, and engineering leadership. Based in Bangalore, India.',
+    'Deepak Kushwaha — CTO at Metis Labs and AI Architect with 9+ years at Tally Solutions, Turno, Ceodekho, and The Branding Club. Expert in RAG pipelines, LangChain, system design, and engineering leadership. Based in Mumbai, India.',
   keywords: [
     'Deepak Kushwaha',
     'Deepak Kushwaha about',
     'Deepak Kushwaha CTO',
     'Deepak Kushwaha career',
-    'AI architect Bangalore India',
+    'AI architect Mumbai India',
     'engineering leader India',
-    'CTO Bangalore startup',
+    'CTO Mumbai startup',
     'head of engineering India',
     'engineering manager India',
     'AI engineer 9 years experience',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'About Deepak Kushwaha | CTO & AI Architect',
     description:
-      'CTO at Metis Labs and AI Architect with 9+ years building AI-native SaaS. Bangalore-based. Previously Tally, Turno, Ceodekho, and The Branding Club.',
+      'CTO at Metis Labs and AI Architect with 9+ years building AI-native SaaS. Mumbai-based. Previously Tally, Turno, Ceodekho, and The Branding Club.',
     url: `${SITE_URL}/about`,
   },
 }
@@ -45,7 +45,7 @@ const TIMELINE: TimelineEntry[] = [
     dateRange: 'Jul 2026 – Present',
     location: 'Utrecht, Netherlands (Remote)',
     bullets: [
-      'Own technology strategy and engineering execution end-to-end — architecture, platform roadmap, technical hiring, and delivery.',
+      'Own technology strategy, architecture and delivery for BrandHub and Koper at Metis Labs B.V. Previously Head of Engineering from January to July 2026.',
       'Lead the design of AI-native product infrastructure: LLM orchestration, RAG pipelines, evaluation harnesses, and observability.',
       'Build and scale the engineering organisation, setting technical standards, review culture, and delivery process.',
     ],
@@ -53,7 +53,7 @@ const TIMELINE: TimelineEntry[] = [
   {
     company: 'The Branding Club',
     role: 'Head of Engineering & AI Architect',
-    dateRange: 'May 2024 – Jun 2026',
+    dateRange: 'Jul 2024 – Jan 2026',
     location: 'Netherlands, Europe (Remote)',
     bullets: [
       'Established and scaled a 20-member cross-functional team (Engineering, QA, DevOps) from zero, driving hiring pipelines, engineering culture, and technical standards.',
@@ -64,7 +64,7 @@ const TIMELINE: TimelineEntry[] = [
   {
     company: 'Ceodekho',
     role: 'Co-founder & CTO',
-    dateRange: 'Dec 2023 – Jun 2024',
+    dateRange: 'Dec 2023 – Jul 2024',
     location: 'Remote',
     bullets: [
       'Built an AI-native SaaS blogging platform using LLM pipelines and agentic content workflows, reducing content production time by 80%.',
@@ -75,7 +75,7 @@ const TIMELINE: TimelineEntry[] = [
   {
     company: 'Khaatadekho',
     role: 'Founder',
-    dateRange: 'Nov 2023 – Jun 2024',
+    dateRange: 'Nov 2023 – Aug 2024',
     location: 'Remote',
     bullets: [
       'Conceptualised and built a mini-Salesforce CRM platform from scratch, owning product research, backend, and frontend architecture end-to-end.',
@@ -85,7 +85,7 @@ const TIMELINE: TimelineEntry[] = [
   {
     company: 'Intellectyx',
     role: 'Technical Lead — AI & SaaS Consultant',
-    dateRange: 'Nov 2023 – May 2024',
+    dateRange: 'Nov 2023 – Jul 2024',
     location: 'USA (Remote)',
     bullets: [
       'Led 4 cross-functional teams architecting scalable SaaS products for US-based enterprise clients.',
@@ -200,14 +200,14 @@ export default function AboutPage() {
               that run reliably, AI products that people actually pay for.
             </p>
             <p>
-              Based in Bangalore. Open to contract, full-time, and advisory engagements.
+              Based in Mumbai. Open to contract, full-time, and advisory engagements.
               I also run 1:1 mock interview sessions for engineers targeting senior and
               principal-level roles.
             </p>
 
             <div className="flex flex-wrap gap-4 mt-4">
               <span className="font-mono text-xs text-[#f5f5f0]/30 border border-white/10 px-3 py-1.5">
-                Bangalore, India
+                Mumbai, India
               </span>
               <span className="font-mono text-xs text-[#f5f5f0]/30 border border-white/10 px-3 py-1.5">
                 9+ Years Experience
