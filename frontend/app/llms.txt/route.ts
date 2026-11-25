@@ -1,8 +1,9 @@
 import { EXPERTISE } from '@/content/expertise'
+import { TERMS } from '@/content/glossary'
 import { OFFERS, priceLabel } from '@/content/offers'
 import { POSTS } from '@/content/posts'
 import { CASE_STUDIES } from '@/content/work'
-import { CONTACT, PERSON, SITE_URL } from '@/lib/site'
+import { CONTACT, ENTITY_STATEMENT, PERSON, SITE_URL } from '@/lib/site'
 
 export const dynamic = 'force-static'
 
@@ -11,7 +12,7 @@ export function GET() {
   const lines = [
     `# ${PERSON.name}`,
     '',
-    `> AI architect and CTO based in ${PERSON.city}, India, working with clients worldwide. Designs agentic and multi-agent systems, knowledge graphs and ontology-grounded RAG, and cost-governed LLM platforms. Builds web apps, mobile apps and AI agents at fixed starting prices. Chief Technology Officer at Metis Labs B.V. (Netherlands). 9+ years in software, 4.5 years building AI systems in production.`,
+    `> ${ENTITY_STATEMENT} He builds web apps, mobile apps and AI agents at fixed starting prices, and has 9+ years in software with 4.5 years building AI systems in production.`,
     '',
     `Contact: ${CONTACT.email} · ${CONTACT.phoneDisplay} · ${SITE_URL}/contact`,
     '',
@@ -27,7 +28,12 @@ export function GET() {
     '## Writing',
     ...POSTS.map((post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.description}`),
     '',
+    '## Glossary',
+    ...TERMS.map((term) => `- [${term.term}](${SITE_URL}/glossary/${term.slug}): ${term.definition}`),
+    '',
     '## About',
+    `- [Hire an AI architect](${SITE_URL}/ai-architect): engagement models, pricing and when to hire one`,
+    `- [Full site content as Markdown](${SITE_URL}/llms-full.txt)`,
     `- [About ${PERSON.name}](${SITE_URL}/about)`,
     `- [LinkedIn](${PERSON.linkedin})`,
     '',

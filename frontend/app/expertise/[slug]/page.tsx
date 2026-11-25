@@ -8,7 +8,8 @@ import OfferCard from '@/components/OfferCard'
 import { EXPERTISE, getExpertise } from '@/content/expertise'
 import { getOffer } from '@/content/offers'
 import { POSTS } from '@/content/posts'
-import { breadcrumbSchema, buildMetadata, faqSchema, serviceSchema } from '@/lib/seo'
+import { TERMS } from '@/content/glossary'
+import { breadcrumbSchema, buildMetadata, expertiseServiceSchema, faqSchema } from '@/lib/seo'
 import { mailtoHref } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -39,10 +40,11 @@ export default async function ExpertisePage({ params }: Props) {
   const offers = item.relatedOffers.map(getOffer).filter((offer) => offer !== undefined)
   const articles = POSTS.filter((post) => post.relatedExpertise === item.slug)
   const faqs = [{ q: item.definition.term, a: item.definition.text }, ...item.faqs]
+  const terms = TERMS.filter((term) => term.expertise === item.slug)
 
   return (
     <>
-      <JsonLd data={serviceSchema({ name: item.name, description: item.description, path: `/expertise/${item.slug}` })} />
+      <JsonLd data={expertiseServiceSchema({ slug: item.slug, name: item.name, description: item.description })} />
       <JsonLd data={faqSchema(faqs)} />
       <JsonLd
         data={breadcrumbSchema([
@@ -88,6 +90,15 @@ export default async function ExpertisePage({ params }: Props) {
           <div className="definition">
             <h2 className="h3">{item.definition.term}</h2>
             <p>{item.definition.text}</p>
+            {terms.length > 0 && (
+              <p className="chips" aria-label="Related glossary terms">
+                {terms.map((term) => (
+                  <Link key={term.slug} href={`/glossary/${term.slug}`} className="chip">
+                    {term.term}
+                  </Link>
+                ))}
+              </p>
+            )}
           </div>
         </div>
       </section>

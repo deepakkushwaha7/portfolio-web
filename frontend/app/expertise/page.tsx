@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
 import { EXPERTISE } from '@/content/expertise'
-import { breadcrumbSchema, buildMetadata } from '@/lib/seo'
+import { breadcrumbSchema, buildMetadata, itemListSchema } from '@/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Expertise — AI Agents, Knowledge Graphs, Ontology, RAG & LLMOps',
@@ -26,6 +26,7 @@ export default function ExpertiseIndex() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Expertise', path: '/expertise' }])} />
+      <JsonLd data={itemListSchema('Areas of expertise', EXPERTISE.map((item) => ({ name: item.name, path: `/expertise/${item.slug}` })))} />
 
       <section className="page-hero">
         <div className="wrap">

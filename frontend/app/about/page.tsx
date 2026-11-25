@@ -5,15 +5,18 @@ import { ArrowUpRight } from 'lucide-react'
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
 import { CASE_STUDIES } from '@/content/work'
 import { breadcrumbSchema, buildMetadata, profilePageSchema } from '@/lib/seo'
-import { PERSON } from '@/lib/site'
+import { ENTITY_STATEMENT, PERSON } from '@/lib/site'
 
 export const metadata: Metadata = buildMetadata({
   title: 'About Deepak Kushwaha — AI Architect & CTO at Metis Labs',
   description:
     'Deepak Kushwaha is an AI architect and CTO of Metis Labs B.V. with 9+ years in software and 4.5 years building AI systems in production. Based in Bengaluru, working with clients worldwide.',
   path: '/about',
+  type: 'profile',
   keywords: ['Deepak Kushwaha', 'Deepak Kushwaha CTO', 'Deepak Kushwaha Metis Labs', 'Deepak Kushwaha AI architect', 'AI architect Bengaluru', 'AI architect India'],
 })
+
+const PROFILE_UPDATED = '2026-11-25'
 
 const SKILLS = [
   { group: 'AI architecture', items: ['Agentic & multi-agent systems', 'MCP', 'Knowledge graphs (Neo4j)', 'Taxonomy & ontology design', 'GraphRAG', 'RAG', 'Intent classification', 'SLMs', 'Fine-tuning'] },
@@ -27,7 +30,7 @@ const SKILLS = [
 export default function AboutPage() {
   return (
     <>
-      <JsonLd data={profilePageSchema()} />
+      <JsonLd data={profilePageSchema(PROFILE_UPDATED)} />
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])} />
 
       <section className="page-hero">
@@ -59,6 +62,7 @@ export default function AboutPage() {
             </a>
           </div>
           <div className="prose">
+            <p className="entity-statement">{ENTITY_STATEMENT}</p>
             <p>
               At Metis Labs I report to the CEO and board and own technology strategy, architecture, security and
               delivery for two live SaaS products: BrandHub, a multi-tenant order management platform, and Koper, an

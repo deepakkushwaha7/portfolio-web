@@ -115,6 +115,12 @@ export function Footer() {
               <li>
                 <Link href="/mock-interview">Mock interviews</Link>
               </li>
+              <li>
+                <Link href="/glossary">AI glossary</Link>
+              </li>
+              <li>
+                <a href="/feed.xml">RSS feed</a>
+              </li>
             </ul>
           </div>
         </div>

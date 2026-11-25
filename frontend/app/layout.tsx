@@ -4,7 +4,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import { ContactDock, Footer, JsonLd, Nav } from '@/components/Chrome'
 import { siteGraph } from '@/lib/seo'
-import { PERSON, SITE_URL } from '@/lib/site'
+import { PERSON, SITE_URL, VERIFICATION } from '@/lib/site'
 
 const geistSans = localFont({
   src: './fonts/geist.woff2',
@@ -45,7 +45,14 @@ export const metadata: Metadata = {
   authors: [{ name: PERSON.name, url: SITE_URL }],
   creator: PERSON.name,
   publisher: PERSON.name,
-  alternates: { canonical: SITE_URL },
+  alternates: {
+    canonical: SITE_URL,
+    types: { 'application/rss+xml': [{ url: '/feed.xml', title: `${PERSON.name} — Writing` }] },
+  },
+  verification: {
+    ...(VERIFICATION.google ? { google: VERIFICATION.google } : {}),
+    ...(VERIFICATION.bing ? { other: { 'msvalidate.01': VERIFICATION.bing } } : {}),
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',

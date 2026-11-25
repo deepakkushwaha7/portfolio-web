@@ -49,7 +49,25 @@ export function whatsappHref(text: string): string {
 
 export const telHref = `tel:${CONTACT.phoneE164}`
 
+/**
+ * The one-sentence description of Deepak used everywhere a bio appears.
+ * Keep it identical on LinkedIn, GitHub and other profiles: consistent
+ * wording across sources is how search engines confirm one identity.
+ */
+export const ENTITY_STATEMENT =
+  'Deepak Kushwaha is an AI architect and the Chief Technology Officer of Metis Labs B.V., based in Bengaluru, India. He designs agentic and multi-agent systems, knowledge graphs and ontology-grounded RAG, and cost-governed LLM platforms.'
+
+/** Search-engine ownership tokens. Paste the values from each console here. */
+export const VERIFICATION = {
+  google: '',
+  bing: '',
+}
+
+/** Public key for IndexNow (Bing, and through it ChatGPT search). Served at /<key>.txt. */
+export const INDEXNOW_KEY = '34d127ea773997b505da85b0557ea5a1'
+
 export const NAV_LINKS = [
+  { href: '/ai-architect', label: 'AI architect' },
   { href: '/services', label: 'Services' },
   { href: '/expertise', label: 'Expertise' },
   { href: '/work', label: 'Work' },

@@ -92,6 +92,9 @@ export default function HomePage() {
               <Link href="/services" className="btn btn-ghost">
                 See services and pricing
               </Link>
+              <Link href="/ai-architect" className="btn btn-ghost">
+                Hire an AI architect
+              </Link>
             </div>
             <p className="hero-meta">
               <span>

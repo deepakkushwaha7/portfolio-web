@@ -37,9 +37,9 @@ const paths = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => 
 
 test('sitemap lists every section of the site on the canonical domain', () => {
   assert.equal(sitemap.status, 200)
-  assert.ok(paths.length >= 30, `expected 30+ URLs, got ${paths.length}`)
+  assert.ok(paths.length >= 50, `expected 50+ URLs, got ${paths.length}`)
   assert.ok(!sitemap.body.includes('deepakkushwaha.tech'))
-  for (const required of ['/', '/services', '/expertise/knowledge-graphs-ontology', '/expertise/ai-agents', '/contact']) {
+  for (const required of ['/', '/ai-architect', '/services', '/expertise/knowledge-graphs-ontology', '/expertise/ai-agents', '/glossary/ontology', '/contact']) {
     assert.ok(paths.includes(required), `sitemap is missing ${required}`)
   }
 })
@@ -109,6 +109,80 @@ test('robots.txt and llms.txt point at the canonical domain', async () => {
   const llms = await get('/llms.txt')
   assert.equal(llms.status, 200)
   assert.match(llms.body, /Knowledge graphs/i)
+})
+
+const jsonLd = (body) =>
+  [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((match) => JSON.parse(match[1]))
+
+test('the person entity is consistent, disambiguated and linked to known entities', async () => {
+  for (const path of ['/', '/about', '/blog/ontology-grounded-rag', '/glossary/ontology']) {
+    const { body } = await get(path)
+    const person = jsonLd(body)
+      .flatMap((graph) => graph['@graph'] ?? [])
+      .find((node) => node['@type'] === 'Person')
+    assert.ok(person, `${path} carries the Person node`)
+    assert.equal(person['@id'], 'https://deepakkushwaha.com/#person')
+    assert.equal(person.mainEntityOfPage, 'https://deepakkushwaha.com/about')
+    assert.ok(person.disambiguatingDescription.includes('Metis Labs'))
+    assert.ok(person.sameAs.some((url) => url.includes('linkedin.com')))
+    assert.ok(person.knowsAbout.some((topic) => topic.sameAs === 'https://en.wikipedia.org/wiki/Knowledge_graph'))
+    assert.ok(person.knowsAbout.some((topic) => topic.sameAs === 'https://en.wikipedia.org/wiki/Ontology_(information_science)'))
+  }
+})
+
+test('the About page is the entity home', async () => {
+  const { body } = await get('/about')
+  assert.ok(body.includes('"@type":"ProfilePage"'))
+  assert.ok(body.includes('Deepak Kushwaha is an AI architect and the Chief Technology Officer of Metis Labs B.V.'))
+  assert.match(body, /property="og:type" content="profile"/)
+})
+
+test('articles carry takeaways, an author link and entity annotations', async () => {
+  const { body } = await get('/blog/knowledge-graph-vs-vector-database')
+  assert.ok(body.includes('class="takeaways"'))
+  assert.ok(body.includes('rel="author"'))
+  assert.ok(body.includes('<table>'))
+  const article = jsonLd(body).find((node) => node['@type'] === 'BlogPosting')
+  assert.equal(article.author['@id'], 'https://deepakkushwaha.com/#person')
+  assert.ok(article.about.length > 0 && article.about[0].sameAs.startsWith('https://en.wikipedia.org/wiki/'))
+  assert.ok(article.dateModified)
+})
+
+test('glossary terms are defined terms with a quotable first sentence', async () => {
+  const { body } = await get('/glossary/knowledge-graph')
+  assert.ok(body.includes('"@type":"DefinedTerm"'))
+  assert.ok(body.includes('"sameAs":"https://en.wikipedia.org/wiki/Knowledge_graph"'))
+  assert.match(body, /<h1[^>]*>What is a knowledge graph\?<\/h1>/)
+  assert.ok(body.includes('A knowledge graph is a data structure'))
+  const rag = await get('/glossary/retrieval-augmented-generation')
+  assert.match(rag.body, /<h1[^>]*>What is retrieval-augmented generation\?<\/h1>/)
+})
+
+test('AI crawlers are welcomed and given a full-text copy', async () => {
+  const robots = await get('/robots.txt')
+  for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+    assert.ok(robots.body.includes(`User-Agent: ${bot}`), `robots.txt names ${bot}`)
+  }
+  assert.ok(!/Disallow: \S/.test(robots.body), 'nothing is disallowed')
+
+  const full = await get('/llms-full.txt')
+  assert.equal(full.status, 200)
+  assert.ok(full.body.length > 20000, 'full text is substantial')
+  for (const phrase of ['Ontology', 'Knowledge graph', 'from $', 'Metis Engine']) assert.ok(full.body.includes(phrase), phrase)
+})
+
+test('the RSS feed lists every article and the IndexNow key is served', async () => {
+  const feed = await get('/feed.xml')
+  assert.equal(feed.status, 200)
+  assert.equal((feed.body.match(/<item>/g) ?? []).length, 6)
+  const home = await get('/')
+  assert.match(home.body, /type="application\/rss\+xml"/)
+  const key = await get('/34d127ea773997b505da85b0557ea5a1.txt')
+  assert.equal(key.body.trim(), '34d127ea773997b505da85b0557ea5a1')
+})
+
+test('sitemap entries carry a last-modified date', () => {
+  assert.equal((sitemap.body.match(/<lastmod>/g) ?? []).length, paths.length)
 })
 
 test('unknown URLs return 404', async () => {

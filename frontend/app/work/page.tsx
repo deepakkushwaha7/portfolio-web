@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
 import { CASE_STUDIES } from '@/content/work'
-import { breadcrumbSchema, buildMetadata } from '@/lib/seo'
+import { breadcrumbSchema, buildMetadata, itemListSchema } from '@/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Work — Case Studies in AI Systems, SaaS Platforms & Engineering Leadership',
@@ -16,6 +16,7 @@ export default function WorkPage() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }])} />
+      <JsonLd data={itemListSchema('Case studies', CASE_STUDIES.map((study) => ({ name: study.company, path: `/work/${study.slug}` })))} />
 
       <section className="page-hero">
         <div className="wrap">

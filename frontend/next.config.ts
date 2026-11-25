@@ -6,6 +6,10 @@ import { REDIRECT_HOSTS, SITE_URL } from './lib/site'
 const nextConfig: NextConfig = {
   // Self-contained server.js for the Docker image.
   output: 'standalone',
+  // The repo root has its own package.json (Railway SDK). Pin the app root here
+  // so the standalone server is emitted at .next/standalone/server.js everywhere.
+  outputFileTracingRoot: __dirname,
+  turbopack: { root: __dirname },
   poweredByHeader: false,
   reactStrictMode: true,
 

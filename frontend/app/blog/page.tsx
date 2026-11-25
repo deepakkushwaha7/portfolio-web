@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { Crumbs, JsonLd } from '@/components/Chrome'
 import { POSTS } from '@/content/posts'
-import { breadcrumbSchema, buildMetadata } from '@/lib/seo'
+import { breadcrumbSchema, buildMetadata, itemListSchema } from '@/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Writing — Knowledge Graphs, AI Agents, RAG & LLM Cost',
@@ -19,6 +19,7 @@ export default function BlogIndex() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Writing', path: '/blog' }])} />
+      <JsonLd data={itemListSchema('Articles', POSTS.map((post) => ({ name: post.title, path: `/blog/${post.slug}` })))} />
 
       <section className="page-hero">
         <div className="wrap">

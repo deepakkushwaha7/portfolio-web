@@ -11,6 +11,9 @@ Portfolio and services site for Deepak Kushwaha. A static Next.js 16 site with a
 | `frontend/content/expertise.ts` | Expertise pages (AI agents, knowledge graphs, RAG, LLMOps, AI-native engineering) |
 | `frontend/content/work.ts` | Case studies |
 | `frontend/content/posts.ts` | Articles, plus redirects for posts from the old site |
+| `frontend/content/glossary.ts` | Glossary terms (one quotable definition each) |
+| `frontend/lib/entities.ts` | Wikipedia entity links used in structured data |
+| `frontend/lib/seo.ts` | Metadata and all JSON-LD: one `Person` node referenced by `@id` from every page |
 | `frontend/lib/site.ts` | Domain, contact email, phone and WhatsApp number |
 | `frontend/lib/journey-scene.ts` | The 3D particle walkthrough |
 | `Dockerfile` | The one production image (multi-stage, non-root, healthcheck) |
@@ -53,6 +56,14 @@ railway up -s portfolio-web    # deploy the working tree
 ```
 
 Pushing to `main` on GitHub also deploys.
+
+## Search and answer engines
+
+- The About page is the entity home. Keep the one-sentence bio in `frontend/lib/site.ts` (`ENTITY_STATEMENT`) identical on LinkedIn, GitHub and any other profile, and link those profiles back to the site.
+- Paste Search Console and Bing Webmaster tokens into `VERIFICATION` in `frontend/lib/site.ts`.
+- After a content deploy, run `npm run indexnow` in `frontend/` to notify Bing (which also feeds ChatGPT search).
+- `/llms.txt` is the short index for AI assistants and `/llms-full.txt` is the whole site as Markdown. Both are generated from the content files.
+- When content changes, update `CONTENT_UPDATED` in `frontend/app/sitemap.ts` and the `updatedAt` of the edited article.
 
 ## Domain migration
 

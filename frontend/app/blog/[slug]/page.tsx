@@ -7,7 +7,7 @@ import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
 import { getExpertise } from '@/content/expertise'
 import { POSTS, getPost } from '@/content/posts'
 import { articleSchema, breadcrumbSchema, buildMetadata } from '@/lib/seo'
-import { PERSON } from '@/lib/site'
+import { ENTITY_STATEMENT, PERSON } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -63,9 +63,14 @@ export default async function PostPage({ params }: Props) {
             <p className="lede">{post.description}</p>
             <p className="hero-meta">
               <span>
-                By <strong>{PERSON.name}</strong>
+                By{' '}
+                <Link href="/about" rel="author">
+                  <strong>{PERSON.name}</strong>
+                </Link>
               </span>
-              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              <span>
+                Updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+              </span>
               <span>{post.readMinutes} min read</span>
             </p>
           </div>
@@ -74,9 +79,48 @@ export default async function PostPage({ params }: Props) {
         <section className="section tight">
           <div className="wrap">
             <div className="prose">
+              <aside className="takeaways" aria-label="Key takeaways">
+                <h2>Key takeaways</h2>
+                <ul>
+                  {post.takeaways.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </aside>
               {post.body.map((block, index) => {
                 if (block.type === 'h2') return <h2 key={index}>{block.text}</h2>
                 if (block.type === 'quote') return <blockquote key={index}>{block.text}</blockquote>
+                if (block.type === 'table')
+                  return (
+                    <div key={index} className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            {block.headers.map((header, cell) => (
+                              <th key={cell} scope="col">
+                                {header}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {block.rows.map((row) => (
+                            <tr key={row[0]}>
+                              {row.map((value, cell) =>
+                                cell === 0 ? (
+                                  <th key={cell} scope="row">
+                                    {value}
+                                  </th>
+                                ) : (
+                                  <td key={cell}>{value}</td>
+                                ),
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
                 if (block.type === 'ul')
                   return (
                     <ul key={index}>
@@ -94,6 +138,19 @@ export default async function PostPage({ params }: Props) {
                   </Link>
                 </p>
               )}
+              <aside className="author-box" aria-label="About the author">
+                <span className="logo-mark" aria-hidden="true">
+                  dk
+                </span>
+                <div>
+                  <p>
+                    <strong>About the author.</strong> {ENTITY_STATEMENT}
+                  </p>
+                  <Link href="/about" className="link-arrow" rel="author">
+                    More about {PERSON.givenName} <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </aside>
             </div>
           </div>
         </section>
