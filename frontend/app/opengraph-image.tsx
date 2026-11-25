@@ -1,217 +1,89 @@
-import { ImageResponse } from 'next/og'
 import { readFileSync } from 'fs'
 import path from 'path'
 
+import { ImageResponse } from 'next/og'
+
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const alt = 'Deepak Kushwaha — CTO & AI Architect'
+export const alt = 'Deepak Kushwaha — AI Architect for agents, knowledge graphs and RAG'
+
+// Deterministic node positions for the knowledge-graph motif.
+const NODES = [
+  [820, 120, 14], [960, 210, 9], [1080, 130, 11], [900, 330, 18], [1040, 380, 10],
+  [1120, 280, 8], [780, 440, 10], [940, 500, 12], [1090, 520, 9], [720, 280, 8],
+]
+const EDGES = [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [2, 5], [3, 6], [6, 7], [7, 8], [4, 8], [0, 9], [9, 3], [9, 6]]
 
 export default function OgImage() {
-  const fontData = readFileSync(
-    path.join(
-      process.cwd(),
-      'node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf',
-    ),
+  const font = readFileSync(
+    path.join(process.cwd(), 'node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf'),
   )
 
   return new ImageResponse(
     (
       <div
         style={{
-          background: '#0a0a0a',
           width: '100%',
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          fontFamily: 'Geist, system-ui, sans-serif',
+          justifyContent: 'space-between',
+          padding: 72,
+          background: '#06070a',
+          color: '#f2efe6',
+          fontFamily: 'Geist',
           position: 'relative',
-          overflow: 'hidden',
         }}
       >
-        {/* Subtle grid lines — decorative */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'linear-gradient(rgba(245,245,240,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(245,245,240,0.03) 1px, transparent 1px)',
-            backgroundSize: '80px 80px',
-          }}
-        />
+        <svg width="1200" height="630" style={{ position: 'absolute', left: 0, top: 0 }}>
+          {EDGES.map(([a, b]) => (
+            <line
+              key={`${a}-${b}`}
+              x1={NODES[a][0]}
+              y1={NODES[a][1]}
+              x2={NODES[b][0]}
+              y2={NODES[b][1]}
+              stroke="#c8ff4d"
+              strokeOpacity="0.35"
+              strokeWidth="1.5"
+            />
+          ))}
+          {NODES.map(([x, y, r], index) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={index % 3 === 0 ? '#c8ff4d' : '#f2efe6'} />
+          ))}
+        </svg>
 
-        {/* Top border accent */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '3px',
-            background: 'linear-gradient(90deg, #d4f77d 0%, rgba(245,245,240,0.2) 100%)',
-          }}
-        />
-
-        {/* Main content */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '64px 72px',
-            flex: 1,
-          }}
-        >
-          {/* Left: text */}
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-            {/* Label */}
-            <div
-              style={{
-                fontSize: 13,
-                letterSpacing: '0.3em',
-                textTransform: 'uppercase',
-                color: 'rgba(245,245,240,0.4)',
-                marginBottom: 28,
-                fontWeight: 400,
-              }}
-            >
-              CTO &amp; AI Architect
-            </div>
-
-            {/* Name */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                fontSize: 88,
-                fontWeight: 700,
-                color: '#f5f5f0',
-                lineHeight: 0.9,
-                letterSpacing: '-0.04em',
-                marginBottom: 32,
-              }}
-            >
-              <span>DEEPAK</span>
-              <span>KUSHWAHA</span>
-            </div>
-
-            {/* Stats row */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                gap: 32,
-                marginBottom: 40,
-              }}
-            >
-              {[
-                ['9+', 'YEARS'],
-                ['20+', 'PRODUCTS'],
-                ['20', 'TEAM MEMBERS'],
-              ].map(([value, label]) => (
-                <div
-                  key={label}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
-                >
-                  <span
-                    style={{
-                      fontSize: 28,
-                      fontWeight: 700,
-                      color: '#f5f5f0',
-                      lineHeight: 1,
-                    }}
-                  >
-                    {value}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      letterSpacing: '0.2em',
-                      color: 'rgba(245,245,240,0.35)',
-                      fontWeight: 400,
-                    }}
-                  >
-                    {label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* URL */}
-            <div
-              style={{
-                fontSize: 14,
-                letterSpacing: '0.1em',
-                color: 'rgba(245,245,240,0.5)',
-                fontWeight: 400,
-              }}
-            >
-              deepakkushwaha.com
-            </div>
-          </div>
-
-          {/* Right: DK monogram */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <div
             style={{
+              width: 56,
+              height: 56,
+              borderRadius: 14,
+              background: '#c8ff4d',
+              color: '#0b0f00',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 260,
-              height: 260,
-              border: '1px solid rgba(245,245,240,0.12)',
-              flexShrink: 0,
-              marginLeft: 48,
-              position: 'relative',
+              fontSize: 28,
             }}
           >
-            {/* Corner accents */}
-            <div
-              style={{
-                position: 'absolute',
-                top: -1,
-                left: -1,
-                width: 20,
-                height: 20,
-                borderTop: '2px solid rgba(245,245,240,0.6)',
-                borderLeft: '2px solid rgba(245,245,240,0.6)',
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: -1,
-                right: -1,
-                width: 20,
-                height: 20,
-                borderBottom: '2px solid rgba(245,245,240,0.6)',
-                borderRight: '2px solid rgba(245,245,240,0.6)',
-              }}
-            />
-            <span
-              style={{
-                fontSize: 110,
-                fontWeight: 700,
-                color: '#f5f5f0',
-                letterSpacing: '-8px',
-                lineHeight: 1,
-              }}
-            >
-              DK
-            </span>
+            dk
           </div>
+          <div style={{ fontSize: 26, letterSpacing: 1 }}>deepakkushwaha.com</div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 700 }}>
+          <div style={{ fontSize: 84, lineHeight: 1, letterSpacing: -4 }}>Deepak Kushwaha</div>
+          <div style={{ fontSize: 34, lineHeight: 1.25, color: '#c4c1b6' }}>
+            AI architect for agents, knowledge graphs and RAG. Products that ship.
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: 14, fontSize: 22, color: '#c8ff4d' }}>
+          AI agents · Knowledge graphs · Ontology · RAG · LLMOps · MVP builds
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: [
-        {
-          name: 'Geist',
-          data: fontData,
-          style: 'normal',
-          weight: 400,
-        },
-      ],
-    },
+    { ...size, fonts: [{ name: 'Geist', data: font, style: 'normal', weight: 400 }] },
   )
 }

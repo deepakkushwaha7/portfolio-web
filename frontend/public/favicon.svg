@@ -1,14 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
-  <rect width="32" height="32" fill="#0a0a0a"/>
-  <text
-    x="16"
-    y="23"
-    font-family="Georgia, 'Palatino Linotype', Palatino, serif"
-    font-weight="900"
-    font-size="18"
-    fill="#f5f5f0"
-    text-anchor="middle"
-    letter-spacing="-1"
-    dominant-baseline="auto"
-  >DK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="8" fill="#c8ff4d"/>
+  <text x="16" y="22" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="16" fill="#0b0f00" text-anchor="middle" letter-spacing="-1">dk</text>
 </svg>

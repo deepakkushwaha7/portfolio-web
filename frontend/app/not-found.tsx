@@ -1,37 +1,26 @@
 import Link from 'next/link'
 
-export const metadata = {
-  title: '404 — Page Not Found',
-}
+export const metadata = { title: 'Page not found', robots: { index: false, follow: true } }
 
 export default function NotFound() {
   return (
-    <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-6 py-24">
-      <div className="max-w-lg w-full">
-        <p className="font-mono text-xs tracking-[0.3em] text-[#f5f5f0]/30 uppercase mb-6">
-          404
-        </p>
-        <h1 className="font-serif text-5xl font-black text-[#f5f5f0] leading-tight mb-4">
-          Page Not Found
-        </h1>
-        <p className="font-sans text-base text-[#f5f5f0]/50 mb-8 leading-relaxed">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
-        </p>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="font-mono text-sm border border-white/20 px-6 py-3 hover:border-white/60 hover:bg-white/5 transition-all duration-200"
-          >
-            ← Go home
+    <section className="page-hero" style={{ borderBottom: 0 }}>
+      <div className="wrap">
+        <span className="eyebrow">404</span>
+        <h1 className="h1">That page isn’t here.</h1>
+        <p className="lede">It may have moved when the site was rebuilt. These will get you where you were going.</p>
+        <div className="btn-row">
+          <Link href="/" className="btn btn-primary">
+            Home
           </Link>
-          <Link
-            href="/blog"
-            className="font-mono text-sm text-[#f5f5f0]/40 hover:text-[#f5f5f0] transition-colors duration-200"
-          >
-            Read the blog
+          <Link href="/services" className="btn btn-ghost">
+            Services and pricing
+          </Link>
+          <Link href="/contact" className="btn btn-ghost">
+            Contact
           </Link>
         </div>
       </div>
-    </main>
+    </section>
   )
 }

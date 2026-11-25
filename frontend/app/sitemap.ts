@@ -1,72 +1,32 @@
 import type { MetadataRoute } from 'next'
-import type { PaginatedPosts, PostListItem } from '@/types/blog'
-import {
-  getBackendBaseUrl,
-  SITE_URL,
-  STATIC_PUBLIC_PATHS,
-  WORK_CASE_STUDY_SLUGS,
-} from '@/lib/site'
 
-export const revalidate = 3600
+import { EXPERTISE } from '@/content/expertise'
+import { OFFERS } from '@/content/offers'
+import { POSTS } from '@/content/posts'
+import { CASE_STUDIES } from '@/content/work'
+import { SITE_URL } from '@/lib/site'
 
-type SitemapEntry = MetadataRoute.Sitemap[number]
+type Entry = MetadataRoute.Sitemap[number]
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 5000)
+const page = (path: string, priority: number, changeFrequency: Entry['changeFrequency'] = 'monthly'): Entry => ({
+  url: path === '/' ? SITE_URL : `${SITE_URL}${path}`,
+  changeFrequency,
+  priority,
+})
 
-  try {
-    const res = await fetch(`${getBackendBaseUrl()}${path}`, {
-      next: { revalidate },
-      signal: controller.signal,
-    })
-
-    if (!res.ok) {
-      throw new Error(`Failed sitemap fetch for ${path}: ${res.status}`)
-    }
-
-    return res.json() as Promise<T>
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-function staticEntries(): SitemapEntry[] {
-
-  return STATIC_PUBLIC_PATHS.map((path) => ({
-    url: `${SITE_URL}${path}`,
-    changeFrequency: path === '/blog' ? 'daily' : 'weekly',
-    priority: path === '/' ? 1 : path === '/mock-interview' ? 0.95 : 0.9,
-  }))
-}
-
-function workEntries(): SitemapEntry[] {
-
-  return WORK_CASE_STUDY_SLUGS.map((slug) => ({
-    url: `${SITE_URL}/work/${slug}`,
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }))
-}
-
-async function blogEntries(): Promise<SitemapEntry[]> {
-  try {
-    const posts = await fetchJson<PaginatedPosts>('/api/blog/posts/?page_size=1000')
-
-    return posts.results.map((post: PostListItem) => ({
-      url: `${SITE_URL}/blog/${post.slug}`,
-      lastModified: post.published_at,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    }))
-  } catch (error) {
-    console.error('Unable to load blog URLs for sitemap:', error)
-    return []
-  }
-}
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const blogUrls = await blogEntries()
-
-  return [...staticEntries(), ...workEntries(), ...blogUrls]
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    page('/', 1, 'weekly'),
+    page('/services', 0.95),
+    ...OFFERS.map((offer) => page(`/services/${offer.slug}`, 0.9)),
+    page('/expertise', 0.9),
+    ...EXPERTISE.map((item) => page(`/expertise/${item.slug}`, 0.9)),
+    page('/work', 0.8),
+    ...CASE_STUDIES.map((study) => page(`/work/${study.slug}`, 0.7)),
+    page('/about', 0.8),
+    page('/contact', 0.8),
+    page('/mock-interview', 0.6),
+    page('/blog', 0.7, 'weekly'),
+    ...POSTS.map((post) => ({ ...page(`/blog/${post.slug}`, 0.7), lastModified: post.updatedAt })),
+  ]
 }

@@ -40,3 +40,6 @@ frontend/npm-debug.log*
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 # (keep docker files, ignore runtime data)
+
+# Root tooling (Railway SDK)
+/node_modules/

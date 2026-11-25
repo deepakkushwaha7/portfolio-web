@@ -1,0 +1,8 @@
+{
+  "name": "portfolio-web-infra",
+  "private": true,
+  "description": "Root tooling only: the Railway SDK used by .railway/railway.ts. The site lives in frontend/.",
+  "devDependencies": {
+    "railway": "^3.17.0"
+  }
+}

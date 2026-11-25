@@ -7,7 +7,7 @@ export default function Icon() {
   return new ImageResponse(
     <div
       style={{
-        background: '#0a0a0a',
+        background: '#c8ff4d',
         width: '100%',
         height: '100%',
         display: 'flex',
@@ -20,7 +20,7 @@ export default function Icon() {
           fontFamily: 'Georgia, "Times New Roman", serif',
           fontWeight: 900,
           fontSize: 18,
-          color: '#f5f5f0',
+          color: '#0b0f00',
           letterSpacing: '-1px',
           lineHeight: 1,
         }}

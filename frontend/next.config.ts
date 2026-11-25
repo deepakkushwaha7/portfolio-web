@@ -1,44 +1,38 @@
 import type { NextConfig } from 'next'
 
-const nextConfig: NextConfig = {
-  // Required for multi-stage Docker build — produces a self-contained server.js
-  output: 'standalone',
+import { LEGACY_POST_REDIRECTS } from './content/posts'
+import { REDIRECT_HOSTS, SITE_URL } from './lib/site'
 
-  // Proxy /api/* to Django (localhost:8000 in the single container).
-  // This means NEXT_PUBLIC_API_URL can be left empty — the browser calls
-  // /api/... and Next.js forwards it to Django server-side.
-  async rewrites() {
-    const djangoBase = process.env.INTERNAL_API_URL ?? 'http://localhost:8000'
+const nextConfig: NextConfig = {
+  // Self-contained server.js for the Docker image.
+  output: 'standalone',
+  poweredByHeader: false,
+  reactStrictMode: true,
+
+  async redirects() {
+    // Domain migration: the old .tech domain and every www host redirect to the
+    // canonical origin with the path preserved, so search equity follows.
+    const hostRedirects = REDIRECT_HOSTS.map((host) => ({
+      source: '/:path*',
+      has: [{ type: 'host' as const, value: host }],
+      destination: `${SITE_URL}/:path*`,
+      permanent: true,
+    }))
+
+    const legacyPosts = Object.entries(LEGACY_POST_REDIRECTS).map(([slug, destination]) => ({
+      source: `/blog/${slug}`,
+      destination,
+      permanent: true,
+    }))
+
     return [
-      {
-        source: '/api/:path*',
-        destination: `${djangoBase}/api/:path*`,
-      },
-      {
-        source: '/django-admin/:path*',
-        destination: `${djangoBase}/django-admin/:path*`,
-      },
-      {
-        source: '/static/:path*',
-        destination: `${djangoBase}/static/:path*`,
-      },
-      {
-        source: '/health/',
-        destination: `${djangoBase}/health/`,
-      },
+      ...hostRedirects,
+      { source: '/hire', destination: '/contact', permanent: true },
+      { source: '/Deepak2026resume.pdf', destination: '/Deepak-Kushwaha-Resume.pdf', permanent: true },
+      { source: '/Deepak_Kushwaha_Resume_2026.docx', destination: '/Deepak-Kushwaha-Resume.pdf', permanent: true },
+      ...legacyPosts,
     ]
   },
-
-  images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: '**.amazonaws.com' },
-      { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
-    ],
-    formats: ['image/avif', 'image/webp'],
-  },
-
-  // Transpile Three.js for Next.js bundler compatibility
-  transpilePackages: ['three'],
 
   async headers() {
     return [
@@ -49,6 +43,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
         ],
       },
     ]
