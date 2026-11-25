@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://deepakkushwaha.tech'
+export const SITE_URL = 'https://deepakkushwaha.com'
 
 export const STATIC_PUBLIC_PATHS = ['/', '/about', '/blog', '/hire', '/mock-interview', '/work']
 

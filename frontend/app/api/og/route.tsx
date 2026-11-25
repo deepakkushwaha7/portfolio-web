@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
             letterSpacing: '0.08em',
           }}
         >
-          deepakkushwaha.tech
+          deepakkushwaha.com
         </div>
       </div>
     ),

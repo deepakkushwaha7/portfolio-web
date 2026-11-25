@@ -321,6 +321,8 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Required for Django 4+ CSRF validation when behind a reverse proxy
 CSRF_TRUSTED_ORIGINS = [
+    "https://deepakkushwaha.com",
+    "https://www.deepakkushwaha.com",
     "https://deepakkushwaha.tech",
     "https://*.up.railway.app",
 ]

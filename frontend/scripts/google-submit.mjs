@@ -3,7 +3,7 @@
 import crypto from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
-const SITEMAP_URL = process.env.SITEMAP_URL ?? 'https://deepakkushwaha.tech/sitemap.xml'
+const SITEMAP_URL = process.env.SITEMAP_URL ?? 'https://deepakkushwaha.com/sitemap.xml'
 const SITE_PROPERTY =
   process.env.GOOGLE_SEARCH_CONSOLE_PROPERTY ?? `sc-domain:${new URL(SITEMAP_URL).hostname}`
 const SUBMIT_MODE = process.env.GOOGLE_SUBMIT_MODE ?? 'sitemap'

@@ -146,7 +146,7 @@ export default function OgImage() {
                 fontWeight: 400,
               }}
             >
-              deepakkushwaha.tech
+              deepakkushwaha.com
             </div>
           </div>
 

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import type { PostDetail } from '@/types/blog'
 
-const SITE = 'https://deepakkushwaha.tech'
+const SITE = 'https://deepakkushwaha.com'
 // Server-side URL — Django runs on localhost:8000 in the same container.
 // Override via INTERNAL_API_URL env var when running separate services.
 const BACKEND = process.env.INTERNAL_API_URL ?? 'http://localhost:8000'

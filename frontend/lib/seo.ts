@@ -61,7 +61,7 @@ export function personSchema() {
     email: 'kdeepakkushwaha@gmail.com',
     sameAs: [
       'https://www.linkedin.com/in/deepak8896484842/',
-      'https://deepakkushwaha.tech',
+      'https://deepakkushwaha.com',
     ],
     knowsAbout: [
       'AI Architecture',
