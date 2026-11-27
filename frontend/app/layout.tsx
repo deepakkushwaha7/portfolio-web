@@ -4,7 +4,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import { ContactDock, Footer, JsonLd, Nav } from '@/components/Chrome'
 import { siteGraph } from '@/lib/seo'
-import { IDENTITY_URLS, PERSON, SITE_URL, VERIFICATION } from '@/lib/site'
+import { PERSON, PROFILES, SITE_URL, VERIFICATION } from '@/lib/site'
 
 const geistSans = localFont({
   src: './fonts/geist.woff2',
@@ -87,8 +87,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable}`}>
       <head>
         <JsonLd data={siteGraph()} />
-        {IDENTITY_URLS.map((url) => (
-          <link key={url} rel="me" href={url} />
+        {PROFILES.map((profile) => (
+          <link key={profile.name} rel="me" href={profile.url} />
         ))}
       </head>
       <body>

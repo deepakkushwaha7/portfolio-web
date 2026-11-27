@@ -26,14 +26,12 @@ export const PERSON = {
   city: 'Bengaluru',
   region: 'Karnataka',
   country: 'IN',
-  linkedin: 'https://www.linkedin.com/in/deepak8896484842',
+  linkedin: 'https://www.linkedin.com/in/deepak8896484842/',
   github: 'https://github.com/deepakkushwaha7',
   // Empty values are left out of links and schema.
-  youtube: 'https://www.youtube.com/@AIBeyondtheDemo',
-  /** Permanent channel URL: survives a handle rename. Listed in schema alongside the handle. */
-  youtubeChannel: 'https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg',
-  // TODO(Deepak): paste the full Medium profile URL.
-  medium: '',
+  // Channel-ID URL (permanent; the handle is @AIBeyondtheDemo).
+  youtube: 'https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg',
+  medium: 'https://medium.com/@kdeepakkushwaha75',
   /**
    * Headshot in public/ (the same photo as LinkedIn). Square, at least 800×800.
    * Until the file exists, the About page shows no photo and schema uses the OG image.
@@ -41,7 +39,10 @@ export const PERSON = {
   headshot: '/deepak-kushwaha.jpg',
 } as const
 
-/** Profiles that confirm this site's identity. Each is linked with rel="me". */
+/**
+ * Profiles that confirm this site's identity, in this order. They are the Person
+ * schema's sameAs, the <head> rel="me" links, and the visible About and footer links.
+ */
 export const PROFILES = (
   [
     { name: 'LinkedIn', url: PERSON.linkedin },
@@ -50,9 +51,6 @@ export const PROFILES = (
     { name: 'GitHub', url: PERSON.github },
   ] as { name: string; url: string }[]
 ).filter((profile) => profile.url !== '')
-
-/** Every URL that is the same person: the profiles plus permanent aliases. Used for sameAs and rel="me". */
-export const IDENTITY_URLS = [...PROFILES.map((profile) => profile.url), ...(PERSON.youtube ? [PERSON.youtubeChannel] : [])]
 
 /** The one descriptor used for Deepak's role wherever a short label is needed. */
 export const DESCRIPTOR = `${PERSON.title} at ${PERSON.company} (${PERSON.companyAka})`

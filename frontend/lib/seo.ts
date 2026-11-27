@@ -7,7 +7,7 @@ import { POSTS, type Post, seriesParts } from '@/content/posts'
 import { getSeries } from '@/content/series'
 import { EXPERTISE_ENTITIES, TERM_ENTITIES, type EntityKey, thing, things } from '@/lib/entities'
 import { PERSON_IMAGE } from '@/lib/headshot'
-import { CONTACT, IDENTITY_URLS, MASTER_BIO, PERSON, SITE_URL } from '@/lib/site'
+import { CONTACT, MASTER_BIO, PERSON, PROFILES, SITE_URL } from '@/lib/site'
 
 const DEFAULT_OG_IMAGE = '/opengraph-image'
 
@@ -149,7 +149,7 @@ export function siteGraph() {
           'Google India Challenge Scholarship 2018',
         ],
         knowsAbout: [...things(PERSON_TOPICS), ...EXTRA_TOPICS],
-        sameAs: IDENTITY_URLS,
+        sameAs: PROFILES.map((profile) => profile.url),
         subjectOf: POSTS.map((post) => ({ '@id': `${SITE_URL}/writing/${post.slug}#article` })),
       },
       {

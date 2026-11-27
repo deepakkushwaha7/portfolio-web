@@ -232,7 +232,7 @@ test('every page has Open Graph tags with an absolute 1200x630 image', () => {
 
 test('every page links each profile with rel="me"', () => {
   for (const { path, body } of pages) {
-    for (const host of ['linkedin.com', 'youtube.com', 'github.com']) {
+    for (const host of ['linkedin.com', 'youtube.com', 'medium.com', 'github.com']) {
       assert.match(body, new RegExp(`<a href="https://(www\\.)?${host}[^"]*" rel="me noopener"`), `${path} footer links ${host}`)
     }
   }
@@ -251,8 +251,12 @@ test('the Person entity matches the master bio and employer', async () => {
   assert.equal(employer['@type'], 'Organization')
   assert.equal(employer.name, 'Metis Labs B.V.')
   assert.equal(employer.address.addressCountry, 'NL')
-  assert.ok(person.sameAs.includes('https://www.youtube.com/@AIBeyondtheDemo'))
-  assert.ok(person.sameAs.includes('https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg'))
+  assert.deepEqual(person.sameAs, [
+    'https://www.linkedin.com/in/deepak8896484842/',
+    'https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg',
+    'https://medium.com/@kdeepakkushwaha75',
+    'https://github.com/deepakkushwaha7',
+  ])
   for (const url of person.sameAs) assert.ok(body.includes(`<link rel="me" href="${url}"/>`), `head rel=me for ${url}`)
 })
 
