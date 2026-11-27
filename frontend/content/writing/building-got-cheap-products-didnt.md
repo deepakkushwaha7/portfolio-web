@@ -13,11 +13,11 @@ keywords:
   - startup failure
 ---
 
-## The CRM that worked and never sold
+## The CRM that sold and didn't scale
 
-Four years ago I built a mini CRM. It worked, and the use case was real. It never sold.
+Three years ago I built a mini CRM, [Khaatadekho](/work/khaatadekho), for small businesses in India. I built it alone: contact management, a deal pipeline, activity tracking, automated follow-ups, and AI lead scoring that cut manual data entry by 60%. It worked, the use case was real, and it sold. More than ten businesses paid for it, and it averaged ₹80,000 a month in revenue.
 
-I could not reach the buyers who needed it. I could not reach investors who might have funded it. For a long time I told myself the product needed one more feature. It didn't. The code was never the problem.
+Then it stopped growing. Every client came through my own outreach or a referral, and I could not reach the buyers beyond that. I could not reach investors who might have funded the next stage. For a long time I told myself the product needed one more feature. It didn't. The code was never the problem.
 
 I think about that CRM often now, because today I could build it again in a weekend.
 
@@ -37,7 +37,7 @@ A prototype has to pass three stations before it is a product, and none of them 
 
 **Validation.** Real users have to do real work with it. Not friends, and not a demo audience. Users who would be annoyed if it disappeared tomorrow. Finding them and listening to them takes months, and it usually changes what the product is.
 
-**Distribution.** Someone has to know it exists. My CRM failed here. A product nobody has heard of fails in the same way as a product that doesn't work.
+**Distribution.** Someone has to know it exists. My CRM stalled here: ten clients came through people I knew, and I had no way to reach the people I didn't. A product nobody has heard of fails in the same way as a product that doesn't work.
 
 **Scale.** It has to hold under real load, real data and real edge cases. A tool that pleases a thousand users can break at a hundred thousand. Most software that dies, dies here or before.
 
@@ -65,7 +65,7 @@ A product is the same thing at a smaller scale. The first version proves it can 
 
 <figure data-figure="years"></figure>
 
-## What I would tell myself four years ago
+## What I would tell myself three years ago
 
 1. Find ten people who need it before you write the first line.
 2. Spend as much on reaching buyers as on building.
