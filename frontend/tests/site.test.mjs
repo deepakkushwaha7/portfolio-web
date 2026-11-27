@@ -179,7 +179,9 @@ test('AI crawlers are welcomed and given a full-text copy', async () => {
 test('the RSS feed lists every article and the IndexNow key is served', async () => {
   const feed = await get('/feed.xml')
   assert.equal(feed.status, 200)
-  assert.equal((feed.body.match(/<item>/g) ?? []).length, 6)
+  const articles = paths.filter((path) => /^\/writing\/(?!series\/)[^/]+$/.test(path))
+  assert.ok(articles.length >= 7)
+  assert.equal((feed.body.match(/<item>/g) ?? []).length, articles.length)
   const home = await get('/')
   assert.match(home.body, /type="application\/rss\+xml"/)
   const key = await get('/34d127ea773997b505da85b0557ea5a1.txt')
@@ -285,4 +287,20 @@ test('the Building vs. Product series lists eight parts in order', async () => {
   const listed = paths.includes('/writing/series/building-vs-product')
   const noindex = /<meta name="robots" content="noindex/.test(res.body)
   assert.ok(listed !== noindex, 'the series page is either in the sitemap or noindex, never both or neither')
+})
+
+test('Building vs. Product part 1 renders its figures and links into the series', async () => {
+  const path = '/writing/building-got-cheap-products-didnt'
+  const { status, body } = await get(path)
+  assert.equal(status, 200)
+  assert.equal((body.match(/<figure class="fig"/g) ?? []).length, 5, 'five figures')
+  assert.ok(!body.includes('data-figure='), 'no unrendered figure markers')
+  assert.ok(body.includes('Part <!-- -->1<!-- --> of <!-- -->8') || /Part 1 of 8/.test(body))
+  const article = jsonLd(body).find((node) => node['@type'] === 'BlogPosting')
+  assert.equal(article.headline, "Building got cheap. Products didn't.")
+  assert.equal(article.position, 1)
+  assert.ok(article.isPartOf.some((node) => node['@id'] === `${CANONICAL}/writing/series/building-vs-product#series`))
+  const full = await get('/llms-full.txt')
+  assert.ok(full.body.includes('[Figure: A grid of 95 dots'), 'figures are described in the full-text file')
+  assert.ok(!full.body.includes('data-figure='))
 })

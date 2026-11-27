@@ -13,6 +13,7 @@ import path from 'node:path'
 import { Marked, type Tokens } from 'marked'
 import { parse as parseYaml } from 'yaml'
 
+import { FIGURE_MARKER, isFigureName } from '@/content/figures'
 import { getSeries } from '@/content/series'
 
 export type Post = {
@@ -106,6 +107,9 @@ function load(file: string): Post | null {
 
   const markdown = match[2].trim()
   if (!markdown) fail(file, 'has no body')
+  for (const [, name] of markdown.matchAll(FIGURE_MARKER)) {
+    if (!isFigureName(name)) fail(file, `unknown figure "${name}" (see content/figures.ts)`)
+  }
 
   const publishedAt = str(file, data, 'date')!
   const updatedAt = str(file, data, 'updated', false) ?? publishedAt
@@ -129,7 +133,7 @@ function load(file: string): Post | null {
     series = { slug: seriesSlug, part }
   }
 
-  const words = markdown.split(/\s+/).length
+  const words = markdown.replace(FIGURE_MARKER, '').split(/\s+/).length
   const readValue = Number(data.readMinutes)
 
   return {

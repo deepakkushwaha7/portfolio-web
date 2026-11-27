@@ -1598,6 +1598,716 @@ textarea.input {
   gap: 8px;
 }
 
+/* ─── Article figures ──────────────────────────────────────────────────────
+   Markup renders the finished state. AnimateOnView sets data-anim="armed"
+   (start state) and then "play" (keyframes) when the figure scrolls into view. */
+.fig {
+  margin-block: 14px;
+  display: grid;
+  gap: 14px;
+}
+
+.fig-stage {
+  padding: clamp(18px, 3.4vw, 30px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(200, 255, 77, 0.06), transparent 70%),
+    var(--bg-raised);
+  overflow: hidden;
+}
+
+.fig figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.fig-replay {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.fig-replay:hover,
+.fig-replay:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.fig[data-anim] .fig-replay {
+  display: inline-flex;
+}
+
+.fig-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prose .fig-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.prose .fig-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+}
+
+.prose .fig-legend li::before {
+  content: none;
+}
+
+.fig-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.fig-legend em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* Cost shift */
+.fig-cost {
+  display: grid;
+  gap: 18px;
+}
+
+.fig-cost-row {
+  display: grid;
+  gap: 8px;
+}
+
+.fig-cost-bar {
+  display: flex;
+  gap: 3px;
+  height: 40px;
+}
+
+.fig-seg {
+  border-radius: 6px;
+}
+
+.fig-seg-build {
+  background: var(--accent);
+}
+
+.fig-seg-validation {
+  background: var(--cyan);
+}
+
+.fig-seg-distribution {
+  background: #b9b6ab;
+}
+
+.fig-seg-scale {
+  background: #6f6d66;
+}
+
+.fig-cost-bar .fig-seg {
+  width: 23%;
+}
+
+.fig-cost-before .fig-seg-build {
+  width: 31%;
+}
+
+.fig-cost-now .fig-seg-build {
+  width: 2.5%;
+}
+
+.fig[data-anim='armed'] .fig-cost-now .fig-seg-build {
+  width: 31%;
+}
+
+.fig[data-anim='play'] .fig-cost-now .fig-seg-build {
+  animation: fig-cost-shrink 1.6s 0.35s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes fig-cost-shrink {
+  from {
+    width: 31%;
+  }
+  to {
+    width: 2.5%;
+  }
+}
+
+/* Road */
+.fig-road {
+  position: relative;
+}
+
+.fig-road ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.prose .fig-road li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 34px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.prose .fig-road li::before {
+  content: none;
+}
+
+.fig-road strong {
+  color: var(--text);
+  font-size: 0.98rem;
+}
+
+.fig-road em {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fig-road .is-cheap em {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fig-road-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text-soft);
+  border-radius: 50%;
+  background: var(--bg-raised);
+}
+
+.fig-road .is-cheap .fig-road-node,
+.fig-road .is-end .fig-road-node {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.fig-road-track {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  right: calc((100% - 48px) / 5 - 9px);
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.fig-road-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  transform-origin: left center;
+}
+
+.fig[data-anim='armed'] .fig-road-fill {
+  transform: scaleX(0);
+}
+
+.fig[data-anim='armed'] .fig-road li {
+  opacity: 0.25;
+}
+
+.fig[data-anim='play'] .fig-road-fill {
+  animation: fig-road-fill 3s 0.2s linear both;
+}
+
+.fig[data-anim='play'] .fig-road li {
+  animation: fig-road-station 0.5s calc(0.2s + var(--i) * 0.72s) ease-out both;
+}
+
+@keyframes fig-road-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fig-road-station {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .fig-road ol {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .prose .fig-road li {
+    padding: 0 0 0 36px;
+  }
+
+  .fig-road-track {
+    top: 9px;
+    bottom: 30px;
+    left: 8px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .fig-road-fill {
+    background: linear-gradient(180deg, var(--accent), var(--cyan));
+    transform-origin: center top;
+  }
+
+  .fig[data-anim='armed'] .fig-road-fill {
+    transform: scaleY(0);
+  }
+
+  .fig[data-anim='play'] .fig-road-fill {
+    animation-name: fig-road-fill-y;
+  }
+
+  @keyframes fig-road-fill-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+}
+
+/* 5 of 95 */
+.fig-five {
+  display: grid;
+  gap: 18px;
+}
+
+.fig-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+}
+
+.fig-count b {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-right: 6px;
+}
+
+.fig-count-to b {
+  color: var(--accent);
+}
+
+.fig-dots {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  gap: clamp(5px, 1.2vw, 10px);
+}
+
+.fig-dots span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--text-soft);
+  opacity: 0.13;
+}
+
+.fig-dots .is-five {
+  background: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(200, 255, 77, 0.22);
+}
+
+.fig[data-anim='armed'] .fig-dots span {
+  opacity: 0.9;
+  box-shadow: none;
+  background: var(--text-soft);
+}
+
+.fig[data-anim='armed'] .fig-count-to {
+  opacity: 0;
+}
+
+.fig[data-anim='play'] .fig-dots span {
+  animation: fig-dot-out 0.6s var(--d) ease-in both;
+}
+
+.fig[data-anim='play'] .fig-dots .is-five {
+  animation: fig-dot-five 0.8s 2.6s ease-out both;
+}
+
+.fig[data-anim='play'] .fig-count-to {
+  animation: fig-fade-in 0.6s 2.7s ease-out both;
+}
+
+@keyframes fig-dot-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0.13;
+  }
+}
+
+@keyframes fig-dot-five {
+  from {
+    opacity: 0.9;
+    background: var(--text-soft);
+    box-shadow: 0 0 0 0 rgba(200, 255, 77, 0.6);
+  }
+  to {
+    opacity: 1;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200, 255, 77, 0.22);
+  }
+}
+
+@keyframes fig-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Funnel */
+.fig-funnel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 28px);
+}
+
+.fig-funnel-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.fig-funnel svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fig-funnel-road {
+  fill: rgba(110, 230, 255, 0.05);
+}
+
+.fig-funnel-roadlabel,
+.fig-funnel-gatelabel {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+
+.fig-funnel-wall {
+  fill: var(--text-soft);
+}
+
+.fig-idea-origin {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 2;
+}
+
+.fig-idea {
+  fill: var(--text-soft);
+}
+
+.fig-idea-build {
+  transform: translate(var(--x0), 92px);
+  opacity: 0.18;
+}
+
+.fig-idea-product {
+  transform: translate(var(--x0), 229px);
+  opacity: 0.18;
+}
+
+.fig-idea-survive {
+  transform: translate(140px, 280px);
+  fill: var(--accent);
+}
+
+.fig[data-anim='armed'] .fig-idea {
+  transform: translate(var(--x0), 20px);
+  opacity: 1;
+  fill: var(--text-soft);
+}
+
+.fig[data-anim='play'] .fig-idea-build {
+  animation: fig-idea-build 2.4s var(--d) ease-in-out both;
+}
+
+.fig[data-anim='play'] .fig-idea-product {
+  animation: fig-idea-product 3s var(--d) ease-in-out both;
+}
+
+.fig[data-anim='play'] .fig-idea-survive {
+  animation: fig-idea-survive 3.6s var(--d) ease-in-out both;
+}
+
+@keyframes fig-idea-build {
+  0% {
+    transform: translate(var(--x0), 20px);
+    opacity: 1;
+  }
+  45%,
+  60% {
+    transform: translate(var(--x0), 92px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x0), 92px);
+    opacity: 0.18;
+  }
+}
+
+@keyframes fig-idea-product {
+  0% {
+    transform: translate(var(--x0), 20px);
+    opacity: 1;
+  }
+  70%,
+  80% {
+    transform: translate(var(--x0), 229px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x0), 229px);
+    opacity: 0.18;
+  }
+}
+
+@keyframes fig-idea-survive {
+  0% {
+    transform: translate(var(--x0), 20px);
+    fill: var(--text-soft);
+  }
+  55% {
+    transform: translate(var(--x0), 200px);
+  }
+  75% {
+    transform: translate(140px, 228px);
+    fill: var(--text-soft);
+  }
+  100% {
+    transform: translate(140px, 280px);
+    fill: var(--accent);
+  }
+}
+
+@media (max-width: 560px) {
+  .fig-funnel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Years */
+.fig-years {
+  display: grid;
+  gap: 12px;
+}
+
+.fig-years-bar,
+.fig-years-scale {
+  display: grid;
+  grid-template-columns: 7% 1fr;
+  gap: 4px;
+}
+
+.fig-years-bar {
+  height: 44px;
+}
+
+.fig-years-v1 {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.fig-years-long {
+  position: relative;
+  border-radius: 6px;
+  background: rgba(242, 239, 230, 0.06);
+  overflow: hidden;
+}
+
+.fig-years-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(110, 230, 255, 0.16), rgba(200, 255, 77, 0.22));
+  transform-origin: left center;
+}
+
+.fig-tick {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+}
+
+.fig-tick-feedback {
+  background: var(--cyan);
+}
+
+.fig-tick-fix {
+  background: var(--text);
+}
+
+.fig-tick-release {
+  background: var(--accent);
+}
+
+.fig-legend .fig-tick-feedback,
+.fig-legend .fig-tick-fix,
+.fig-legend .fig-tick-release {
+  border-radius: 50%;
+}
+
+.fig-years-scale {
+  grid-template-columns: 7% repeat(3, 1fr);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fig-years-scale span:first-child {
+  white-space: nowrap;
+}
+
+.fig-years-scale span + span {
+  text-align: right;
+}
+
+.fig[data-anim='armed'] .fig-years-fill {
+  transform: scaleX(0);
+}
+
+.fig[data-anim='armed'] .fig-tick {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.fig[data-anim='play'] .fig-years-fill {
+  animation: fig-road-fill 3.2s 0.3s linear both;
+}
+
+.fig[data-anim='play'] .fig-tick {
+  animation: fig-tick-pop 0.35s var(--d) ease-out both;
+}
+
+@keyframes fig-tick-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .fig-years-bar,
+  .fig-years-scale {
+    grid-template-columns: 12% 1fr;
+  }
+
+  .fig-years-scale {
+    grid-template-columns: 12% repeat(3, 1fr);
+  }
+
+  .fig-years-scale span:first-child {
+    white-space: normal;
+  }
+}
+
+/* Reading progress on articles (scroll-driven; nothing renders where unsupported). */
+.read-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .read-progress {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left center;
+      animation: fig-road-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 /* ─── Footer ─────────────────────────────────────────────────────────────── */
 .footer {
   position: relative;

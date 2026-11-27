@@ -1,6 +1,7 @@
 import { EXPERTISE } from '@/content/expertise'
 import { TERMS } from '@/content/glossary'
 import { OFFERS, priceLabel } from '@/content/offers'
+import { FIGURE_MARKER, FIGURES, type FigureName } from '@/content/figures'
 import { POSTS } from '@/content/posts'
 import { CASE_STUDIES } from '@/content/work'
 import { CONTACT, ENTITY_STATEMENT, PERSON, SITE_URL } from '@/lib/site'
@@ -60,7 +61,12 @@ export function GET() {
     out.push(`### ${post.title}`, `${SITE_URL}/writing/${post.slug} · Published ${post.publishedAt} · By ${PERSON.name}`, '')
     if (post.takeaways.length) out.push('Key takeaways:', ...post.takeaways.map((item) => `- ${item}`), '')
     // Demote the article's own headings below this document's ### article title.
-    out.push(post.markdown.replace(/^(#{1,3}) /gm, (_, hashes: string) => `${'#'.repeat(hashes.length + 2)} `), '')
+    out.push(
+      post.markdown
+        .replace(/^(#{1,3}) /gm, (_, hashes: string) => `${'#'.repeat(hashes.length + 2)} `)
+        .replace(FIGURE_MARKER, (_, name: FigureName) => `[Figure: ${FIGURES[name].label}]`),
+      '',
+    )
   }
 
   return new Response(out.join('\n'), {

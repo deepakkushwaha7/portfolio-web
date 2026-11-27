@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
+import { ArticleFigure } from '@/components/ArticleFigures'
 import { VideoEmbed } from '@/components/VideoEmbed'
 import { getExpertise } from '@/content/expertise'
+import { type FigureName } from '@/content/figures'
 import { POSTS, getPost, seriesParts } from '@/content/posts'
 import { getSeries } from '@/content/series'
 import { articleSchema, breadcrumbSchema, buildMetadata } from '@/lib/seo'
@@ -62,6 +64,7 @@ export default async function ArticlePage({ params }: Props) {
         ])}
       />
 
+      <div className="read-progress" aria-hidden="true" />
       <article>
         <header className="page-hero">
           <div className="wrap">
@@ -110,8 +113,15 @@ export default async function ArticlePage({ params }: Props) {
                   </ul>
                 </aside>
               )}
-              {/* Markdown from content/writing/, written by the site owner and rendered at build time. */}
-              <div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
+              {/* Markdown from content/writing/, written by the site owner and rendered at build time.
+                  Figure markers split the HTML; odd entries are figure names (validated at load). */}
+              {post.html.split(/<figure data-figure="([a-z0-9-]+)"><\/figure>\n?/).map((part, index) =>
+                index % 2 === 1 ? (
+                  <ArticleFigure key={index} name={part as FigureName} />
+                ) : part.trim() ? (
+                  <div key={index} className="article-body" dangerouslySetInnerHTML={{ __html: part }} />
+                ) : null,
+              )}
               {series && (
                 <p>
                   {next?.post ? (
