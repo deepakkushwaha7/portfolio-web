@@ -35,19 +35,30 @@ import {
 
 // ── Browser state ─────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = 'ai-learning-tree:v1'
+const LEGACY_KEY = 'ai-learning-tree:v1'
+const PROFILE_KEY = 'ai-learning-tree:profile'
+const dataKey = (email: string) => `ai-learning-tree:v1:${email}`
 const NO_STATES: Record<string, LearnState> = {}
 const PANEL_WIDTH = 376
 const TOOLS_WIDTH = 348
 
-/** Learning status, kept in localStorage. Storage can be blocked, so every call is guarded. */
+type Profile = { email: string | null; states: Record<string, LearnState> }
+const NO_PROFILE: Profile = { email: null, states: NO_STATES }
+
+/**
+ * Each visitor's progress. Once they add an email, progress is saved in this
+ * browser's localStorage under that email, so several people can share one
+ * device and each keep their own tree. Until then it lasts for the visit.
+ * Nothing is sent to a server. Storage can be blocked, so every call is guarded.
+ */
 const progressStore = (() => {
-  let cache: Record<string, LearnState> | null = null
+  let cache: Profile | null = null
   const listeners = new Set<() => void>()
-  const load = (): Record<string, LearnState> => {
+
+  const read = (key: string): Record<string, LearnState> => {
     const out: Record<string, LearnState> = {}
     try {
-      const raw: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}')
+      const raw: unknown = JSON.parse(window.localStorage.getItem(key) ?? '{}')
       if (raw && typeof raw === 'object') {
         for (const [id, value] of Object.entries(raw)) {
           if (BY_ID.has(id) && (value === 1 || value === 2)) out[id] = value
@@ -58,11 +69,32 @@ const progressStore = (() => {
     }
     return out
   }
-  const emit = () => listeners.forEach((listener) => listener())
+  const load = (): Profile => {
+    let email: string | null = null
+    try {
+      email = window.localStorage.getItem(PROFILE_KEY)
+    } catch {
+      // Storage unavailable: progress lasts for this visit.
+    }
+    // Progress saved before profiles existed is kept and moves to the first email added.
+    return { email, states: read(email ? dataKey(email) : LEGACY_KEY) }
+  }
+  const save = (profile: Profile) => {
+    cache = profile
+    if (profile.email) {
+      try {
+        window.localStorage.setItem(PROFILE_KEY, profile.email)
+        window.localStorage.setItem(dataKey(profile.email), JSON.stringify(profile.states))
+      } catch {
+        // Progress still works for this visit.
+      }
+    }
+    listeners.forEach((listener) => listener())
+  }
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY) return
+    if (event.key && !event.key.startsWith('ai-learning-tree:')) return
     cache = null
-    emit()
+    listeners.forEach((listener) => listener())
   }
   return {
     subscribe(listener: () => void) {
@@ -74,18 +106,36 @@ const progressStore = (() => {
       }
     },
     get: () => (cache ??= load()),
-    getServer: () => NO_STATES,
+    getServer: () => NO_PROFILE,
     set(id: string, state: LearnState) {
-      const next = { ...(cache ?? load()) }
-      if (state === 0) delete next[id]
-      else next[id] = state
-      cache = next
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // Progress still works for this visit.
+      const current = cache ?? load()
+      const states = { ...current.states }
+      if (state === 0) delete states[id]
+      else states[id] = state
+      save({ email: current.email, states })
+    },
+    /** Start saving under an email. Anything marked so far is kept, merged with what that email already has here. */
+    signIn(email: string) {
+      const current = cache ?? load()
+      const states = read(dataKey(email))
+      for (const [id, state] of Object.entries(current.states)) {
+        if ((states[id] ?? 0) < state) states[id] = state
       }
-      emit()
+      save({ email, states })
+      try {
+        window.localStorage.removeItem(LEGACY_KEY)
+      } catch {
+        // Nothing to clean up.
+      }
+    },
+    /** Stop using this email on this device. Its saved progress stays, ready for the next time. */
+    signOut() {
+      try {
+        window.localStorage.removeItem(PROFILE_KEY)
+      } catch {
+        // Nothing to clear.
+      }
+      save({ email: null, states: {} })
     },
   }
 })()
@@ -203,7 +253,8 @@ function NodeLinks({ node }: { node: TreeNode }) {
 type SceneState = 'idle' | 'loading' | 'ready' | 'unavailable'
 
 export default function AiTreeExplorer() {
-  const states = useSyncExternalStore(progressStore.subscribe, progressStore.get, progressStore.getServer)
+  const profile = useSyncExternalStore(progressStore.subscribe, progressStore.get, progressStore.getServer)
+  const states = profile.states
   const selectedId = useSyncExternalStore(hashStore.subscribe, hashStore.get, hashStore.getServer)
   const wide = useSyncExternalStore(
     subscribeWide,
@@ -219,6 +270,7 @@ export default function AiTreeExplorer() {
   const [opened, setOpened] = useState(false)
   const [sceneState, setSceneState] = useState<SceneState>('idle')
   const [copied, setCopied] = useState(false)
+  const [email, setEmail] = useState('')
 
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -537,6 +589,42 @@ export default function AiTreeExplorer() {
                 <span className="tree-bar" aria-hidden="true">
                   <span style={{ width: `${(learnedTotal / FRUITS.length) * 100}%` }} />
                 </span>
+                {profile.email ? (
+                  <p className="tree-profile">
+                    <span>
+                      <Check size={14} aria-hidden="true" /> Saving for <strong>{profile.email}</strong>
+                    </span>
+                    <button type="button" onClick={() => progressStore.signOut()}>
+                      Not you?
+                    </button>
+                  </p>
+                ) : (
+                  <form
+                    className="tree-profile-form"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      const value = email.trim().toLowerCase()
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return
+                      progressStore.signIn(value)
+                      setEmail('')
+                    }}
+                  >
+                    <label htmlFor={`${listId}-email`}>Make this tree yours: add your email to keep your progress</label>
+                    <div>
+                      <input
+                        id={`${listId}-email`}
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                      />
+                      <button type="submit">Save</button>
+                    </div>
+                    <small>Stays in this browser. Never sent anywhere.</small>
+                  </form>
+                )}
               </div>
             </div>
 
@@ -697,7 +785,11 @@ export default function AiTreeExplorer() {
               </li>
             ))}
           </ol>
-          <p className="tree-note">Progress is saved in this browser only. Nothing is sent anywhere.</p>
+          <p className="tree-note">
+            {profile.email
+              ? `Your progress is saved in this browser for ${profile.email}. Your email and progress stay on this device; nothing is sent anywhere.`
+              : 'Add your email in the tree above to keep your progress. Your email and progress stay in this browser; nothing is sent anywhere.'}
+          </p>
         </div>
       </section>
 

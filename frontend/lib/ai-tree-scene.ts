@@ -2,8 +2,10 @@
  * The 3D tree on /ai-learning-tree.
  *
  * Everything is generated from content/ai-learning-tree.data.ts: the trunk and
- * branches are tapered tubes, children spread around their parent on a
- * golden-angle spiral, and every concept, tool or course is an instanced fruit.
+ * branches are tapered, bark-textured limbs, children spread around their
+ * parent on a golden-angle spiral, and every concept, tool or course is an
+ * instanced fruit hanging from its branch. Twigs and leaves are grown along the
+ * branches from a fixed seed, so the tree looks the same on every visit.
  * Nothing is placed by hand, so adding a node to the data file grows the tree.
  *
  * This module is imported lazily, after the page content has painted. It makes
@@ -14,10 +16,13 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   CatmullRomCurve3,
+  CircleGeometry,
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   Fog,
   GridHelper,
   HemisphereLight,
@@ -32,6 +37,8 @@ import {
   QuadraticBezierCurve3,
   Quaternion,
   Raycaster,
+  RepeatWrapping,
+  SRGBColorSpace,
   Scene,
   SphereGeometry,
   TorusGeometry,
@@ -66,20 +73,33 @@ export type TreeSceneHandle = {
   destroy: () => void
 }
 
-/** The page colours (app/globals.css): fruit colours are the only strong ones. */
+/** The page background (app/globals.css). Fruit colours match --k-concept, --k-tool and --k-course. */
 const BG = 0x06070a
-const BARK = 0xb9b6ab
-const BARK_LIT = 0xe4ff9a
 const ACCENT = 0xc8ff4d
-export const FRUIT_COLORS: Record<FruitKind, number> = { concept: 0xff6b5b, tool: 0xc8ff4d, course: 0x8f8bff }
-const UNRIPE = new Color(0xa9a69d)
+export const FRUIT_COLORS: Record<FruitKind, number> = { concept: 0xf0483a, tool: 0xffc533, course: 0x8f7bff }
+/** An unripe fruit is pale; it takes its colour as the learner makes progress. */
+const UNRIPE = new Color(0xd6d0ae)
+const LEAF_TONES = [0x2f6a2c, 0x3f7f31, 0x558f38, 0x6fa040, 0x8aae48]
 
 const UP = new Vector3(0, 1, 0)
 const X_AXIS = new Vector3(1, 0, 0)
+const Z_AXIS = new Vector3(0, 0, 1)
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 const HOME = { position: new Vector3(13.6, 8.4, 22.5), target: new Vector3(0, 5.1, 0) }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+/** Small deterministic PRNG, so twigs and leaves are identical on every visit. */
+function mulberry32(seed: number) {
+  let a = seed
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 /** A stable number in [0, 2π) from an id, so each branch starts its spiral differently. */
 function phaseOf(id: string): number {
@@ -90,14 +110,72 @@ function phaseOf(id: string): number {
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 
-type Limb = { id: string | null; curve: Curve<Vector3>; r0: number; r1: number; segments: number }
+type Limb = {
+  id: string | null
+  curve: Curve<Vector3>
+  r0: number
+  r1: number
+  segments: number
+  sides: number
+  /** Extra width at the base, for the trunk's root flare. */
+  flare?: number
+}
+type Leaf = { position: Vector3; direction: Vector3; size: number; tone: number }
 type Fruit = { id: string; kind: FruitKind; position: Vector3; anchor: Vector3 }
 type Spot = { position: Vector3; label: Vector3; view: number; level: 'main' | 'branch' | 'fruit'; kind?: FruitKind }
 
 function layout() {
   const limbs: Limb[] = []
+  const twigs: Limb[] = []
+  const foliage: Leaf[] = []
   const fruits: Fruit[] = []
   const spots = new Map<string, Spot>()
+  const rand = mulberry32(20261128)
+
+  /** A frame around a point on a curve: the tangent and a direction pointing out of the limb at `angle`. */
+  const frameAt = (curve: Curve<Vector3>, t: number, angle: number) => {
+    const point = curve.getPointAt(t)
+    const tangent = curve.getTangentAt(t).normalize()
+    const u = new Vector3().crossVectors(tangent, Math.abs(tangent.y) > 0.9 ? X_AXIS : UP).normalize()
+    const w = new Vector3().crossVectors(tangent, u).normalize()
+    const radial = u.multiplyScalar(Math.cos(angle)).add(w.multiplyScalar(Math.sin(angle))).normalize()
+    return { point, tangent, radial }
+  }
+
+  /** Grow leafy twigs along a limb, reaching up and out towards the light. */
+  const sprout = (curve: Curve<Vector3>, from: number, radiusAt: (t: number) => number) => {
+    const steps = Math.max(2, Math.round((curve.getLength() * (1 - from)) / 0.19))
+    for (let step = 0; step < steps; step++) {
+      const t = Math.min(1, from + ((1 - from) * (step + 0.5 + (rand() - 0.5) * 0.7)) / steps)
+      const { point, tangent, radial } = frameAt(curve, t, rand() * Math.PI * 2)
+      const direction = tangent
+        .multiplyScalar(0.4)
+        .addScaledVector(radial, 0.8)
+        .add(new Vector3(0, 0.35 + rand() * 0.55, 0))
+        .normalize()
+      const length = 0.45 + rand() * 0.75
+      const start = point.addScaledVector(radial, radiusAt(t) * 0.6)
+      const end = start.clone().addScaledVector(direction, length)
+      const control = start
+        .clone()
+        .addScaledVector(direction, length * 0.5)
+        .add(new Vector3((rand() - 0.5) * 0.16, 0.1, (rand() - 0.5) * 0.16))
+      const twig = new QuadraticBezierCurve3(start, control, end)
+      twigs.push({ id: null, curve: twig, r0: 0.024, r1: 0.006, segments: 4, sides: 5 })
+
+      const leaves = 14 + Math.floor(rand() * 10)
+      for (let leaf = 0; leaf < leaves; leaf++) {
+        const at = Math.min(1, 0.2 + (0.8 * (leaf + rand() * 0.6)) / (leaves - 1))
+        const out = new Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize()
+        foliage.push({
+          position: twig.getPoint(at),
+          direction: twig.getTangent(at).multiplyScalar(0.55).addScaledVector(out, 0.85).add(new Vector3(0, -0.12, 0)).normalize(),
+          size: 0.62 + rand() * 0.5,
+          tone: rand(),
+        })
+      }
+    }
+  }
 
   /** Hang a host's children along its curve, spiralling around it. */
   const place = (
@@ -112,12 +190,7 @@ function layout() {
   ) => {
     children.forEach((child, index) => {
       const t = from + ((to - from) * (index + 1)) / children.length
-      const point = curve.getPointAt(t)
-      const tangent = curve.getTangentAt(t).normalize()
-      const u = new Vector3().crossVectors(tangent, Math.abs(tangent.y) > 0.9 ? X_AXIS : UP).normalize()
-      const w = new Vector3().crossVectors(tangent, u).normalize()
-      const angle = phase + index * GOLDEN_ANGLE
-      const radial = u.multiplyScalar(Math.cos(angle)).add(w.multiplyScalar(Math.sin(angle))).normalize()
+      const { point, tangent, radial } = frameAt(curve, t, phase + index * GOLDEN_ANGLE)
       const radius = radiusAt(t)
 
       if (child.kind === 'branch') {
@@ -131,9 +204,11 @@ function layout() {
         return
       }
 
-      const position = point.clone().addScaledVector(radial, radius + 0.34)
-      position.y -= 0.26
-      fruits.push({ id: child.id, kind: child.kind, position, anchor: point.clone().addScaledVector(radial, radius * 0.8) })
+      // A fruit hangs straight down on a short stem from the side of its branch.
+      const anchor = point.clone().addScaledVector(radial, radius * 0.85 + 0.12)
+      const position = anchor.clone().addScaledVector(radial, 0.08)
+      position.y -= 0.4
+      fruits.push({ id: child.id, kind: child.kind, position, anchor })
       spots.set(child.id, {
         position,
         label: position.clone().add(new Vector3(0, -0.34, 0)),
@@ -149,12 +224,18 @@ function layout() {
     const children = node.children ?? []
     const main = depth <= 1
     const length = (base ?? (main ? 2.3 : 1.25)) + children.length * (main ? 0.3 : 0.27)
-    const end = start.clone().addScaledVector(direction, length)
-    const control = start.clone().addScaledVector(direction, length * 0.5).add(new Vector3(0, sign * length * 0.16, 0))
-    const curve = new QuadraticBezierCurve3(start, control, end)
-    const r0 = main ? 0.2 : depth === 2 ? 0.1 : 0.06
-    const r1 = r0 * 0.4
-    limbs.push({ id: node.id, curve, r0, r1, segments: main ? 22 : 14 })
+    // An arch with a little wander, so no two limbs are the same shape.
+    const wander = () => (rand() - 0.5) * length * 0.1
+    const along = (share: number, lift: number) =>
+      start
+        .clone()
+        .addScaledVector(direction, length * share)
+        .add(new Vector3(wander(), sign * length * lift + wander() * 0.5, wander()))
+    const curve = new CatmullRomCurve3([start, along(0.34, 0.12), along(0.68, 0.13), along(1, 0)])
+    const r0 = main ? 0.27 : depth === 2 ? 0.13 : 0.07
+    const r1 = r0 * 0.34
+    limbs.push({ id: node.id, curve, r0, r1, segments: main ? 26 : 16, sides: main ? 12 : 8 })
+    if (sign > 0) sprout(curve, main ? 0.28 : 0.15, (t) => lerp(r0, r1, t))
     spots.set(node.id, {
       position: curve.getPointAt(0.55),
       label: curve.getPointAt(main ? 0.74 : 0.5).add(new Vector3(0, sign * (main ? 0.55 : 0.3), 0)),
@@ -177,8 +258,8 @@ function layout() {
     new Vector3(0.1, 8, 0.08),
     new Vector3(0, 10.2, 0),
   ])
-  const trunkRadius = (t: number) => lerp(0.46, 0.2, t)
-  limbs.push({ id: trunkNode?.id ?? null, curve: trunk, r0: trunkRadius(0), r1: trunkRadius(1), segments: 44 })
+  const trunkRadius = (t: number) => lerp(0.64, 0.25, t)
+  limbs.push({ id: trunkNode?.id ?? null, curve: trunk, r0: trunkRadius(0), r1: trunkRadius(1), segments: 56, sides: 18, flare: 0.75 })
   if (trunkNode) {
     const position = trunk.getPointAt(0.2)
     spots.set(trunkNode.id, { position, label: trunk.getPointAt(0.3).add(new Vector3(0.75, 0, 0.75)), view: 10, level: 'main' })
@@ -206,45 +287,63 @@ function layout() {
     const lean = new Vector3(index * 0.4, -1, 0).normalize()
     grow(node, new Vector3(0, 0.3, 0), lean, 1, -1, 0.55)
   })
-  for (let i = 0; i < 5; i++) {
+  // Surface roots spreading from the flare, then diving into the soil.
+  for (let i = 0; i < 8; i++) {
     const angle = 0.4 + i * GOLDEN_ANGLE
-    const start = new Vector3(Math.cos(angle) * 0.2, 0.25, Math.sin(angle) * 0.2)
-    const end = new Vector3(Math.cos(angle) * 1.9, -0.75 - (i % 2) * 0.3, Math.sin(angle) * 1.9)
-    const control = new Vector3(Math.cos(angle) * 1.1, 0.05, Math.sin(angle) * 1.1)
-    limbs.push({ id: null, curve: new QuadraticBezierCurve3(start, control, end), r0: 0.15, r1: 0.025, segments: 12 })
+    const reach = 1.7 + rand() * 1.3
+    const start = new Vector3(Math.cos(angle) * 0.3, 0.3, Math.sin(angle) * 0.3)
+    const end = new Vector3(Math.cos(angle) * reach, -0.5 - rand() * 0.6, Math.sin(angle) * reach)
+    const control = new Vector3(Math.cos(angle) * reach * 0.55, 0.12, Math.sin(angle) * reach * 0.55)
+    limbs.push({ id: null, curve: new QuadraticBezierCurve3(start, control, end), r0: 0.17, r1: 0.02, segments: 14, sides: 8 })
   }
 
-  return { limbs, fruits, spots }
+  // Keep a clear space around every fruit, so leaves never hide what a learner is looking for.
+  const clear = foliage.filter((leaf) => !fruits.some((fruit) => fruit.position.distanceToSquared(leaf.position) < 0.3))
+
+  return { limbs, twigs, foliage: clear, fruits, spots }
 }
 
 // ── Geometry ──────────────────────────────────────────────────────────────────
 
-function tubeGeometry(limb: Limb, sides = 10): BufferGeometry {
-  const { curve, segments } = limb
+/** A tapered limb with bark UVs. Ridges and a base flare keep it from reading as a plain pipe. */
+function tubeGeometry(limb: Limb): BufferGeometry {
+  const { curve, segments, sides } = limb
   const frames = curve.computeFrenetFrames(segments, false)
-  const positions = new Float32Array((segments + 1) * (sides + 1) * 3)
-  const normals = new Float32Array(positions.length)
+  const length = curve.getLength()
+  const count = (segments + 1) * (sides + 1)
+  const positions = new Float32Array(count * 3)
+  const normals = new Float32Array(count * 3)
+  const uvs = new Float32Array(count * 2)
   const indices: number[] = []
   const point = new Vector3()
+  const around = Math.max(1, Math.round(limb.r0 * 5))
   let offset = 0
+  let uv = 0
   for (let i = 0; i <= segments; i++) {
     const t = i / segments
     curve.getPointAt(t, point)
     // The last ring closes to a point, so a branch ends in a tip instead of an open pipe.
-    const radius = i === segments ? limb.r1 * 0.05 : lerp(limb.r0, limb.r1, t)
+    const taper = i === segments ? limb.r1 * 0.05 : lerp(limb.r0, limb.r1, t)
+    const base = taper * (1 + (limb.flare ?? 0) * Math.exp(-t * 16))
     for (let j = 0; j <= sides; j++) {
-      const angle = (j / sides) * Math.PI * 2
+      const turn = (j % sides) / sides
+      const angle = turn * Math.PI * 2
       const cos = Math.cos(angle)
       const sin = Math.sin(angle)
       const nx = frames.normals[i].x * cos + frames.binormals[i].x * sin
       const ny = frames.normals[i].y * cos + frames.binormals[i].y * sin
       const nz = frames.normals[i].z * cos + frames.binormals[i].z * sin
+      // Shallow ridges that drift along the limb, deeper where the trunk flares into roots.
+      const ridge = Math.sin(angle * 5 + t * 9) * 0.045 + Math.sin(angle * 3 - t * 5) * (0.03 + (limb.flare ?? 0) * 0.12 * Math.exp(-t * 16))
+      const radius = base * (1 + ridge)
       normals[offset] = nx
       normals[offset + 1] = ny
       normals[offset + 2] = nz
       positions[offset++] = point.x + nx * radius
       positions[offset++] = point.y + ny * radius
       positions[offset++] = point.z + nz * radius
+      uvs[uv++] = (j / sides) * around
+      uvs[uv++] = (t * length) / 1.6
     }
   }
   for (let i = 0; i < segments; i++) {
@@ -257,7 +356,67 @@ function tubeGeometry(limb: Limb, sides = 10): BufferGeometry {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(positions, 3))
   geometry.setAttribute('normal', new BufferAttribute(normals, 3))
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2))
   geometry.setIndex(indices)
+  return geometry
+}
+
+/** Bark drawn once on a canvas: long vertical furrows over a warm brown. No image file is fetched. */
+function barkTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 512
+  const context = canvas.getContext('2d')!
+  const rand = mulberry32(11)
+  context.fillStyle = '#8c6547'
+  context.fillRect(0, 0, 256, 512)
+  for (let i = 0; i < 520; i++) {
+    const x = rand() * 256
+    const y = rand() * 512
+    const height = 40 + rand() * 220
+    const shade = rand()
+    context.strokeStyle =
+      shade < 0.5 ? `rgba(48, 30, 18, ${0.2 + rand() * 0.4})` : `rgba(190, 150, 110, ${0.12 + rand() * 0.25})`
+    context.lineWidth = 1 + rand() * 3.5
+    context.beginPath()
+    context.moveTo(x, y)
+    context.bezierCurveTo(x + (rand() - 0.5) * 14, y + height * 0.33, x + (rand() - 0.5) * 14, y + height * 0.66, x + (rand() - 0.5) * 10, y + height)
+    context.stroke()
+    // Draw again one tile up, so the furrows wrap without a seam.
+    context.beginPath()
+    context.moveTo(x, y - 512)
+    context.lineTo(x, y - 512 + height)
+    context.stroke()
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.wrapS = RepeatWrapping
+  texture.wrapT = RepeatWrapping
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+/** One leaf: a pointed oval, folded slightly along the midrib and curled at the tip, pointing along +Z. */
+function leafShape(): BufferGeometry {
+  const steps = 6
+  const length = 0.26
+  const vertices: number[] = []
+  const indices: number[] = []
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    const half = 0.07 * Math.sin(Math.PI * Math.pow(t, 0.75)) // widest before the middle, pointed at the tip
+    const z = t * length
+    const droop = -0.03 * t * t
+    vertices.push(-half, 0.022 * Math.sin(Math.PI * t) + droop, z, 0, droop, z, half, 0.022 * Math.sin(Math.PI * t) + droop, z)
+    if (i < steps) {
+      const a = i * 3
+      indices.push(a, a + 1, a + 3, a + 1, a + 4, a + 3, a + 1, a + 2, a + 4, a + 2, a + 5, a + 4)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
   return geometry
 }
 
@@ -311,12 +470,13 @@ export function createTreeScene(canvas: HTMLCanvasElement, options: TreeSceneOpt
   const camera = new PerspectiveCamera(42, 1, 0.1, 200)
   camera.position.copy(HOME.position)
 
-  scene.add(new HemisphereLight(0xffffff, 0x6d6f76, 1.25))
-  const key = new DirectionalLight(0xffffff, 1.5)
-  key.position.set(6, 14, 9)
+  // Sky from above, earth from below, a warm sun and a cool rim light.
+  scene.add(new HemisphereLight(0xdbeaff, 0x4a3a28, 1.25))
+  const key = new DirectionalLight(0xfff0d2, 2.3)
+  key.position.set(7, 15, 9)
   scene.add(key)
-  const fill = new DirectionalLight(0xffffff, 0.35)
-  fill.position.set(-8, 3, -6)
+  const fill = new DirectionalLight(0xa9c8ff, 0.7)
+  fill.position.set(-9, 5, -7)
   scene.add(fill)
 
   const grid = new GridHelper(90, 90, 0x2b2d35, 0x15171c)
@@ -326,12 +486,72 @@ export function createTreeScene(canvas: HTMLCanvasElement, options: TreeSceneOpt
   scene.add(grid)
 
   const disposables: { dispose: () => void }[] = [grid.geometry, gridMaterial]
-  const { limbs, fruits, spots } = layout()
+  const { limbs, twigs, foliage, fruits, spots } = layout()
+
+  // Soil under the tree: translucent, so the roots and the foundations on them stay visible.
+  const soilCanvas = document.createElement('canvas')
+  soilCanvas.width = soilCanvas.height = 256
+  const soilContext = soilCanvas.getContext('2d')!
+  const soilFade = soilContext.createRadialGradient(128, 128, 0, 128, 128, 128)
+  soilFade.addColorStop(0, 'rgba(46, 58, 30, 0.62)')
+  soilFade.addColorStop(0.45, 'rgba(30, 40, 22, 0.42)')
+  soilFade.addColorStop(1, 'rgba(10, 14, 10, 0)')
+  soilContext.fillStyle = soilFade
+  soilContext.fillRect(0, 0, 256, 256)
+  const soilTexture = new CanvasTexture(soilCanvas)
+  soilTexture.colorSpace = SRGBColorSpace
+  const soilGeometry = new CircleGeometry(12, 56).rotateX(-Math.PI / 2)
+  const soilMaterial = new MeshBasicMaterial({ map: soilTexture, transparent: true, depthWrite: false, side: DoubleSide })
+  const soil = new Mesh(soilGeometry, soilMaterial)
+  soil.position.y = 0.01
+  scene.add(soil)
+  disposables.push(soilTexture, soilGeometry, soilMaterial)
 
   // Trunk and branches: one mesh per limb, so each can be clicked and lit.
-  const bark = new MeshStandardMaterial({ color: BARK, roughness: 1, metalness: 0 })
-  const barkLit = new MeshStandardMaterial({ color: BARK_LIT, roughness: 1, metalness: 0, emissive: 0x2c3a08 })
-  disposables.push(bark, barkLit)
+  const barkMap = barkTexture()
+  const bark = new MeshStandardMaterial({ map: barkMap, bumpMap: barkMap, bumpScale: 1.3, roughness: 0.95, metalness: 0 })
+  const barkLit = new MeshStandardMaterial({
+    map: barkMap,
+    bumpMap: barkMap,
+    bumpScale: 1.3,
+    roughness: 0.95,
+    metalness: 0,
+    color: 0xf4ffc0,
+    emissive: ACCENT,
+    emissiveIntensity: 0.42,
+  })
+  disposables.push(barkMap, bark, barkLit)
+
+  // Twigs: one merged mesh. Leaves: one instanced mesh, tinted per leaf.
+  if (twigs.length > 0) {
+    const twigGeometry = mergeGeometries(twigs.map((twig) => tubeGeometry(twig)), false)
+    const twigMesh = new Mesh(twigGeometry, bark)
+    scene.add(twigMesh)
+    disposables.push(twigGeometry)
+  }
+  const foliageGeometry = leafShape()
+  const foliageMaterial = new MeshStandardMaterial({ side: DoubleSide, roughness: 0.62, metalness: 0 })
+  const foliageMesh = new InstancedMesh(foliageGeometry, foliageMaterial, Math.max(foliage.length, 1))
+  foliageMesh.count = foliage.length
+  {
+    const leafMatrix = new Matrix4()
+    const leafTurn = new Quaternion()
+    const leafRoll = new Quaternion()
+    const leafScale = new Vector3()
+    const leafColor = new Color()
+    const mix = new Color()
+    foliage.forEach((leaf, index) => {
+      leafTurn.setFromUnitVectors(Z_AXIS, leaf.direction)
+      leafRoll.setFromAxisAngle(Z_AXIS, leaf.tone * Math.PI * 2)
+      leafMatrix.compose(leaf.position, leafTurn.multiply(leafRoll), leafScale.setScalar(leaf.size))
+      foliageMesh.setMatrixAt(index, leafMatrix)
+      const tone = leaf.tone * (LEAF_TONES.length - 1)
+      leafColor.setHex(LEAF_TONES[Math.floor(tone)]).lerp(mix.setHex(LEAF_TONES[Math.ceil(tone)]), tone % 1)
+      foliageMesh.setColorAt(index, leafColor)
+    })
+  }
+  scene.add(foliageMesh)
+  disposables.push(foliageGeometry, foliageMaterial, foliageMesh)
   const limbMeshes: Mesh[] = []
   const limbById = new Map<string, Mesh>()
   for (const limb of limbs) {
@@ -349,7 +569,7 @@ export function createTreeScene(canvas: HTMLCanvasElement, options: TreeSceneOpt
   // Fruits: one instanced mesh per shape, plus shared stems, leaves, halos and a hit target.
   const count = fruits.length
   const geometries = fruitGeometries()
-  const fruitMaterial = new MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 })
+  const fruitMaterial = new MeshStandardMaterial({ roughness: 0.32, metalness: 0.02 })
   const fruitMeshes = {} as Record<FruitKind, InstancedMesh>
   const slotOf: number[] = []
   const used: Record<FruitKind, number> = { concept: 0, tool: 0, course: 0 }
@@ -364,10 +584,10 @@ export function createTreeScene(canvas: HTMLCanvasElement, options: TreeSceneOpt
   disposables.push(fruitMaterial)
 
   const stemGeometry = new CylinderGeometry(0.011, 0.016, 1, 5).translate(0, 0.5, 0)
-  const stemMaterial = new MeshStandardMaterial({ color: 0x8a877e, roughness: 1 })
+  const stemMaterial = new MeshStandardMaterial({ color: 0x5b4130, roughness: 1 })
   const stems = new InstancedMesh(stemGeometry, stemMaterial, Math.max(count, 1))
   const leafGeometry = new SphereGeometry(1, 8, 6).scale(0.1, 0.014, 0.05).translate(0.1, 0, 0)
-  const leafMaterial = new MeshStandardMaterial({ color: 0xbdbaae, roughness: 0.9, flatShading: true })
+  const leafMaterial = new MeshStandardMaterial({ color: 0x5f9a3c, roughness: 0.8, flatShading: true })
   const leaves = new InstancedMesh(leafGeometry, leafMaterial, Math.max(count, 1))
   const haloGeometry = new SphereGeometry(0.3, 14, 10)
   const haloMaterial = new MeshBasicMaterial({ transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false })
@@ -417,7 +637,7 @@ export function createTreeScene(canvas: HTMLCanvasElement, options: TreeSceneOpt
       quaternion.multiply(tilt)
       mesh.setMatrixAt(slot, matrix.compose(fruit.position, quaternion, scale.setScalar(size)))
       color.setHex(FRUIT_COLORS[fruit.kind])
-      if (state < 2) color.lerp(UNRIPE, state === 1 ? 0.4 : 0.74)
+      if (state < 2) color.lerp(UNRIPE, state === 1 ? 0.34 : 0.62)
       mesh.setColorAt(slot, color)
 
       const top = fruit.position.clone().add(new Vector3(0, 0.13 * size, 0))
