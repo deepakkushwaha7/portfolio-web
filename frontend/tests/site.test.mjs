@@ -304,3 +304,28 @@ test('Building vs. Product part 1 renders its figures and links into the series'
   assert.ok(full.body.includes('[Figure: A grid of 95 dots'), 'figures are described in the full-text file')
   assert.ok(!full.body.includes('data-figure='))
 })
+
+test('AI system design article renders its diagrams, code and links to the deep dives', async () => {
+  const path = '/writing/ai-system-design-for-developers'
+  assert.ok(paths.includes(path), 'listed in the sitemap')
+  const { status, body } = await get(path)
+  assert.equal(status, 200)
+  assert.equal((body.match(/<figure class="fig"/g) ?? []).length, 7, 'seven diagrams')
+  assert.ok(!body.includes('data-figure='), 'no unrendered figure markers')
+  assert.ok((body.match(/<pre><code class="language-/g) ?? []).length >= 6, 'code examples')
+  for (const slug of [
+    'ontology-vs-taxonomy-vs-knowledge-graph',
+    'knowledge-graph-vs-vector-database',
+    'ontology-grounded-rag',
+    'intent-routing-before-llm',
+    'agentic-sdlc-pipeline',
+    'building-got-cheap-products-didnt',
+  ]) {
+    assert.ok(body.includes(`href="/writing/${slug}"`), `links to ${slug}`)
+  }
+  const article = jsonLd(body).find((node) => node['@type'] === 'BlogPosting')
+  assert.equal(article.author['@id'], `${CANONICAL}/#person`)
+  assert.equal(article.mainEntityOfPage?.['@id'] ?? article.url, `${CANONICAL}${path}`)
+  const full = await get('/llms-full.txt')
+  assert.ok(full.body.includes('[Figure: Three diagrams of the same business'), 'diagrams are described in the full-text file')
+})

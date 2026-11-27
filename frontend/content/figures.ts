@@ -32,6 +32,42 @@ export const FIGURES = {
       'A timeline. A short first segment marks the first version, when the demo works. A long segment covering three years fills with feedback, fixes and releases.',
     caption: 'The first version proves it can be built. The next years of feedback, fixes and releases decide whether it deserves to exist.',
   },
+  'five-layers': {
+    label:
+      'A reference architecture. A demo, which is one prompt, one model and clean data, passes through five layers to become a product: 1 Structure, an ontology and knowledge graph; 2 Retrieval, vector search plus graph expansion with sources; 3 Routing, classifying the request before any large model runs; 4 Agents, plan, act and check with approval for anything irreversible; 5 Evaluation, a test suite that gates every release. The product is grounded, costed, safe and measured.',
+    caption: 'Five layers between a demo and a product. Each one fixes a failure the demo never met.',
+  },
+  structure: {
+    label:
+      'Three diagrams of the same business. Taxonomy: a tree where Product has Hardware and Software, Hardware has Laptop and Phone, and Software has CRM. Ontology: four types, Customer, Order, Company and Product, linked by allowed relationships: Customer PLACES Order, Order CONTAINS Product, Customer BELONGS_TO Company, Company SUPPLIES Product. Knowledge graph: real records in that shape: Priya N. PLACES Order 1042, Order 1042 CONTAINS two Laptop X1, Priya N. BELONGS_TO Acme BV, Acme BV SUPPLIES Laptop X1.',
+    caption:
+      'Taxonomy, ontology, knowledge graph: each layer builds on the one before. Dashed boxes are types; solid boxes are records. Fictional example data.',
+  },
+  'ontology-guard': {
+    label:
+      'A support email from Priya at Acme BV about order 1042 goes to an LLM extractor, which proposes four facts. Three are allowed by the ontology and written to the graph: Priya N. BELONGS_TO Acme BV, Priya N. PLACES Order 1042, Order 1042 CONTAINS two Laptop X1. The fourth, Acme BV PLACES Order 1042, is rejected because PLACES must start at a Customer, and it goes to a review queue.',
+    caption: 'The ontology is the type checker for what the model writes. A fact that breaks it never reaches the graph. Fictional example data.',
+  },
+  retrieval: {
+    label:
+      'Hybrid retrieval for the question "Which open orders are at risk if Supplier X is late?". Vector search finds two passages: the supplier contract and an email warning of December delays. Graph expansion follows Supplier X SUPPLIES Laptop X1, then Laptop X1 is contained in open orders 1042 and 1051. Both are merged and reranked into one context where each item has a source. The model answers only from that context, and every claim in the answer cites a source.',
+    caption: 'Vectors find where to start; the graph gathers what is connected. Every fact keeps its source. Fictional example data.',
+  },
+  routing: {
+    label:
+      'Requests pass through an intent classifier into three lanes. Cache or rule: a known answer, no model call. Small model: routine work such as classify, extract and summarise. Large model: hard, multi-step reasoning, which receives the fewest requests. All model calls pass through one gateway that holds budgets per team, logging, rate limits and fallback.',
+    caption: 'Route by intent before a large model runs. The mix of requests is illustrative: measure your own traffic.',
+  },
+  'agent-loop': {
+    label:
+      'An agent loop: Goal, Plan, Act, Check, Done. When the check fails the agent plans again, up to three attempts, then stops and reports. Two brakes: a person approves anything irreversible, such as payments, deletions and emails, and a loop limit stops endless retries. A trace log shows each step; the last step, sending an email, waits for approval.',
+    caption: 'An agent is a loop with brakes. Every step is in the trace, and the irreversible one waits for a person.',
+  },
+  'eval-gate': {
+    label:
+      'A release gate. A prompt change runs through an evaluation suite of golden questions and is compared with the last release. Accuracy rises from 91% to 92%, cost per answer falls from $0.012 to $0.009, and p95 latency rises from 2.1 to 2.3 seconds, within tolerance. Groundedness falls from 96% to 89%, so the change is blocked and does not ship.',
+    caption: 'Evaluation is the release gate. Cheaper and faster does not ship if it is less grounded. Illustrative numbers.',
+  },
 } as const
 
 export type FigureName = keyof typeof FIGURES
