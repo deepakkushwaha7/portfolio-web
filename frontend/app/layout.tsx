@@ -4,7 +4,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import { ContactDock, Footer, JsonLd, Nav } from '@/components/Chrome'
 import { siteGraph } from '@/lib/seo'
-import { PERSON, SITE_URL, VERIFICATION } from '@/lib/site'
+import { IDENTITY_URLS, PERSON, SITE_URL, VERIFICATION } from '@/lib/site'
 
 const geistSans = localFont({
   src: './fonts/geist.woff2',
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 const DEFAULT_TITLE = 'Deepak Kushwaha — AI Architect for Agents, Knowledge Graphs & RAG'
 const DEFAULT_DESCRIPTION =
-  'AI architect and CTO. Deepak Kushwaha designs agentic systems, ontology-grounded RAG and knowledge graphs, and builds web apps, mobile apps and AI agents at fixed starting prices.'
+  'AI Architect & CTO at Metis Labs B.V. (The Branding Club). Deepak Kushwaha designs agentic systems, ontology-grounded RAG and knowledge graphs, and builds web apps, mobile apps and AI agents at fixed starting prices.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -87,8 +87,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable}`}>
       <head>
         <JsonLd data={siteGraph()} />
-        <link rel="me" href={PERSON.linkedin} />
-        <link rel="me" href={PERSON.github} />
+        {IDENTITY_URLS.map((url) => (
+          <link key={url} rel="me" href={url} />
+        ))}
       </head>
       <body>
         <a href="#main-content" className="skip-link">

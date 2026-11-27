@@ -10,7 +10,7 @@ const price = formatINR(MOCK_INTERVIEW_PRICE_INR)
 
 export const metadata: Metadata = buildMetadata({
   title: `Mock Interview with a CTO — System Design, AI & Leadership (${price})`,
-  description: `A 60-minute 1:1 mock interview with Deepak Kushwaha, CTO and AI architect, covering system design, AI and ML engineering or engineering leadership, with written feedback. ${price} per session.`,
+  description: `A 60-minute 1:1 mock interview with Deepak Kushwaha, AI Architect & CTO at Metis Labs B.V. (The Branding Club), covering system design, AI and ML engineering or engineering leadership, with written feedback. ${price} per session.`,
   path: '/mock-interview',
   keywords: ['mock interview', 'system design mock interview', 'AI engineer mock interview', 'engineering manager mock interview India'],
 })

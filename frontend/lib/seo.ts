@@ -3,9 +3,11 @@ import type { Metadata } from 'next'
 import { EXPERTISE } from '@/content/expertise'
 import type { Term } from '@/content/glossary'
 import { OFFERS, type Offer } from '@/content/offers'
-import { POSTS, type Post } from '@/content/posts'
+import { POSTS, type Post, seriesParts } from '@/content/posts'
+import { getSeries } from '@/content/series'
 import { EXPERTISE_ENTITIES, TERM_ENTITIES, type EntityKey, thing, things } from '@/lib/entities'
-import { CONTACT, ENTITY_STATEMENT, PERSON, SITE_URL } from '@/lib/site'
+import { PERSON_IMAGE } from '@/lib/headshot'
+import { CONTACT, IDENTITY_URLS, MASTER_BIO, PERSON, SITE_URL } from '@/lib/site'
 
 const DEFAULT_OG_IMAGE = '/opengraph-image'
 
@@ -32,9 +34,13 @@ export function buildMetadata(input: {
   publishedTime?: string
   modifiedTime?: string
   absoluteTitle?: boolean
+  /** Social preview image path; defaults to the site card. */
+  image?: string
+  noindex?: boolean
 }): Metadata {
   const { title, description, path, keywords, type = 'website' } = input
   const url = path === '/' ? SITE_URL : `${SITE_URL}${path}`
+  const image = input.image ?? DEFAULT_OG_IMAGE
 
   return {
     title: input.absoluteTitle ? { absolute: title } : title,
@@ -47,7 +53,7 @@ export function buildMetadata(input: {
       description,
       url,
       siteName: PERSON.name,
-      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: title }],
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
       locale: 'en_US',
       type,
       ...(type === 'article'
@@ -55,7 +61,8 @@ export function buildMetadata(input: {
         : {}),
       ...(type === 'profile' ? { firstName: PERSON.givenName, lastName: PERSON.familyName } : {}),
     },
-    twitter: { card: 'summary_large_image', title, description, images: [DEFAULT_OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    ...(input.noindex ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
@@ -102,11 +109,11 @@ export function siteGraph() {
         familyName: PERSON.familyName,
         url: SITE_URL,
         mainEntityOfPage: ENTITY_HOME,
-        image: `${SITE_URL}/opengraph-image`,
+        image: PERSON_IMAGE,
         jobTitle: PERSON.title,
-        description: ENTITY_STATEMENT,
+        description: MASTER_BIO,
         // Tells this Deepak Kushwaha apart from others with the same name.
-        disambiguatingDescription: 'AI architect and Chief Technology Officer of Metis Labs B.V., based in Bengaluru, India',
+        disambiguatingDescription: 'AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company; based in Bengaluru, India',
         worksFor: { '@id': EMPLOYER_ID },
         hasOccupation: [
           {
@@ -142,14 +149,16 @@ export function siteGraph() {
           'Google India Challenge Scholarship 2018',
         ],
         knowsAbout: [...things(PERSON_TOPICS), ...EXTRA_TOPICS],
-        sameAs: [PERSON.linkedin, PERSON.github],
-        subjectOf: POSTS.map((post) => ({ '@id': `${SITE_URL}/blog/${post.slug}#article` })),
+        sameAs: IDENTITY_URLS,
+        subjectOf: POSTS.map((post) => ({ '@id': `${SITE_URL}/writing/${post.slug}#article` })),
       },
       {
         '@type': 'Organization',
         '@id': EMPLOYER_ID,
-        name: 'Metis Labs B.V.',
+        name: PERSON.company,
+        legalName: PERSON.company,
         alternateName: 'Metis Labs',
+        description: 'Netherlands-based software company, carved out of The Branding Club',
         url: PERSON.companyUrl,
         address: { '@type': 'PostalAddress', addressCountry: 'NL' },
       },
@@ -282,30 +291,67 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
 }
 
 export function articleSchema(post: Post) {
-  const url = `${SITE_URL}/blog/${post.slug}`
-  const entities = EXPERTISE_ENTITIES[post.relatedExpertise] ?? []
+  const url = `${SITE_URL}/writing/${post.slug}`
+  const entities = (post.relatedExpertise && EXPERTISE_ENTITIES[post.relatedExpertise]) || []
+  const image = `${url}/opengraph-image`
+  const series = post.series && getSeries(post.series.slug)
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `${url}#article`,
     headline: post.title,
     description: post.description,
-    abstract: post.takeaways.join(' '),
+    ...(post.takeaways.length ? { abstract: post.takeaways.join(' ') } : {}),
     url,
     mainEntityOfPage: url,
     isPartOf: { '@id': WEBSITE_ID },
     inLanguage: 'en',
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
-    image: `${SITE_URL}/opengraph-image`,
+    image,
     author: { '@id': PERSON_ID, '@type': 'Person', name: PERSON.name, url: ENTITY_HOME },
     publisher: { '@id': PERSON_ID },
     articleSection: post.category,
-    keywords: post.keywords.join(', '),
+    ...(post.keywords.length ? { keywords: post.keywords.join(', ') } : {}),
     timeRequired: `PT${post.readMinutes}M`,
     about: things(entities.slice(0, 2)),
     mentions: things(entities.slice(2)),
-    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.takeaways'] },
+    ...(post.takeaways.length ? { speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.takeaways'] } } : {}),
+    ...(series
+      ? { isPartOf: [{ '@id': WEBSITE_ID }, { '@id': `${SITE_URL}/writing/series/${series.slug}#series` }], position: post.series!.part }
+      : {}),
+    ...(post.youtubeId
+      ? {
+          video: {
+            '@type': 'VideoObject',
+            name: post.title,
+            description: post.description,
+            thumbnailUrl: `https://i.ytimg.com/vi/${post.youtubeId}/hqdefault.jpg`,
+            uploadDate: post.publishedAt,
+            embedUrl: `https://www.youtube-nocookie.com/embed/${post.youtubeId}`,
+            contentUrl: `https://www.youtube.com/watch?v=${post.youtubeId}`,
+          },
+        }
+      : {}),
+  }
+}
+
+export function seriesSchema(slug: string) {
+  const series = getSeries(slug)!
+  const url = `${SITE_URL}/writing/series/${slug}`
+  const published = seriesParts(slug).filter((part) => part.post)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWorkSeries',
+    '@id': `${url}#series`,
+    name: series.title,
+    description: series.description,
+    url,
+    inLanguage: 'en',
+    author: { '@id': PERSON_ID },
+    publisher: { '@id': PERSON_ID },
+    isPartOf: { '@id': WEBSITE_ID },
+    hasPart: published.map((part) => ({ '@id': `${SITE_URL}/writing/${part.post!.slug}#article` })),
   }
 }
 

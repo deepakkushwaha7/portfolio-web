@@ -18,14 +18,48 @@ export const PERSON = {
   givenName: 'Deepak',
   familyName: 'Kushwaha',
   title: 'AI Architect & CTO',
-  company: 'Metis Labs',
+  company: 'Metis Labs B.V.',
+  /** Shown in brackets after the company name wherever the role is stated. */
+  companyAka: 'The Branding Club',
+  companyCountry: 'Netherlands',
   companyUrl: 'https://metislabs.eu',
   city: 'Bengaluru',
   region: 'Karnataka',
   country: 'IN',
   linkedin: 'https://www.linkedin.com/in/deepak8896484842',
   github: 'https://github.com/deepakkushwaha7',
+  // Empty values are left out of links and schema.
+  youtube: 'https://www.youtube.com/@AIBeyondtheDemo',
+  /** Permanent channel URL: survives a handle rename. Listed in schema alongside the handle. */
+  youtubeChannel: 'https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg',
+  // TODO(Deepak): paste the full Medium profile URL.
+  medium: '',
+  /**
+   * Headshot in public/ (the same photo as LinkedIn). Square, at least 800×800.
+   * Until the file exists, the About page shows no photo and schema uses the OG image.
+   */
+  headshot: '/deepak-kushwaha.jpg',
 } as const
+
+/** Profiles that confirm this site's identity. Each is linked with rel="me". */
+export const PROFILES = (
+  [
+    { name: 'LinkedIn', url: PERSON.linkedin },
+    { name: 'YouTube', url: PERSON.youtube },
+    { name: 'Medium', url: PERSON.medium },
+    { name: 'GitHub', url: PERSON.github },
+  ] as { name: string; url: string }[]
+).filter((profile) => profile.url !== '')
+
+/** Every URL that is the same person: the profiles plus permanent aliases. Used for sameAs and rel="me". */
+export const IDENTITY_URLS = [...PROFILES.map((profile) => profile.url), ...(PERSON.youtube ? [PERSON.youtubeChannel] : [])]
+
+/** The one descriptor used for Deepak's role wherever a short label is needed. */
+export const DESCRIPTOR = `${PERSON.title} at ${PERSON.company} (${PERSON.companyAka})`
+
+/** The master bio, word for word. Used on the About page and as the Person description. */
+export const MASTER_BIO =
+  'Deepak Kushwaha is AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. He is based in Bengaluru and has built software for more than nine years, the last four and a half on AI systems in production: agents, knowledge graphs and RAG.'
 
 const PHONE_E164 = '+919901549150'
 
@@ -55,7 +89,7 @@ export const telHref = `tel:${CONTACT.phoneE164}`
  * wording across sources is how search engines confirm one identity.
  */
 export const ENTITY_STATEMENT =
-  'Deepak Kushwaha is an AI architect and the Chief Technology Officer of Metis Labs B.V., based in Bengaluru, India. He designs agentic and multi-agent systems, knowledge graphs and ontology-grounded RAG, and cost-governed LLM platforms.'
+  'Deepak Kushwaha is AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. He is based in Bengaluru, India, and designs agentic and multi-agent systems, knowledge graphs and ontology-grounded RAG, and cost-governed LLM platforms.'
 
 /** Search-engine ownership tokens. Paste the values from each console here. */
 export const VERIFICATION = {
@@ -71,6 +105,6 @@ export const NAV_LINKS = [
   { href: '/services', label: 'Services' },
   { href: '/expertise', label: 'Expertise' },
   { href: '/work', label: 'Work' },
-  { href: '/blog', label: 'Writing' },
+  { href: '/writing', label: 'Writing' },
   { href: '/about', label: 'About' },
 ] as const

@@ -1457,6 +1457,147 @@ textarea.input {
   font-size: 1.2rem;
 }
 
+/* Markdown article body: its blocks join the .prose grid directly, keeping its spacing. */
+.article-body {
+  display: contents;
+}
+
+.prose a:not(.link-arrow) {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.prose ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.prose ol > li {
+  padding-left: 4px;
+}
+
+.prose ol > li::before {
+  content: none;
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-raised);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose img {
+  border-radius: var(--radius);
+}
+
+/* Video at the top of an article: a thumbnail until played. */
+.video-embed {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.video-embed img,
+.video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.video-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0b0f00;
+  transition: transform 0.2s ease;
+}
+
+.video-embed:hover .video-play,
+.video-embed:focus-visible .video-play {
+  transform: scale(1.08);
+}
+
+/* Series parts not yet published. */
+.row-coming {
+  opacity: 0.55;
+}
+
+.row-coming:hover {
+  padding-inline: 0;
+  background: none;
+}
+
+/* About page headshot. */
+.about-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: end;
+}
+
+.about-hero > div {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.headshot {
+  width: clamp(160px, 22vw, 260px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+}
+
+@media (max-width: 760px) {
+  .about-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .headshot {
+    order: -1;
+    width: 140px;
+  }
+}
+
+.profile-links {
+  display: grid;
+  gap: 8px;
+}
+
 /* ─── Footer ─────────────────────────────────────────────────────────────── */
 .footer {
   position: relative;

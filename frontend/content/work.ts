@@ -22,9 +22,9 @@ export type CaseStudy = {
 export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: 'metis-labs',
-    company: 'Metis Labs',
+    company: 'Metis Labs B.V. (The Branding Club)',
     product: 'BrandHub, Koper & Metis Engine',
-    role: 'Chief Technology Officer',
+    role: 'AI Architect & CTO',
     dateRange: 'Jan 2026 – Present',
     category: 'AI-native B2B SaaS',
     companyUrl: 'https://metislabs.eu/',

@@ -93,6 +93,8 @@ test('retired URLs redirect to their replacements', async () => {
     '/blog/building-rag-pipelines-at-scale': '/expertise/rag-systems',
     '/blog/multi-agent-systems-langgraph': '/expertise/ai-agents',
     '/Deepak2026resume.pdf': '/Deepak-Kushwaha-Resume.pdf',
+    '/blog': '/writing',
+    '/blog/ontology-grounded-rag': '/writing/ontology-grounded-rag',
   }
   for (const [from, to] of Object.entries(cases)) {
     const res = await get(from)
@@ -111,11 +113,14 @@ test('robots.txt and llms.txt point at the canonical domain', async () => {
   assert.match(llms.body, /Knowledge graphs/i)
 })
 
+const MASTER_BIO =
+  'Deepak Kushwaha is AI Architect &amp; CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. He is based in Bengaluru and has built software for more than nine years, the last four and a half on AI systems in production: agents, knowledge graphs and RAG.'
+
 const jsonLd = (body) =>
   [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((match) => JSON.parse(match[1]))
 
 test('the person entity is consistent, disambiguated and linked to known entities', async () => {
-  for (const path of ['/', '/about', '/blog/ontology-grounded-rag', '/glossary/ontology']) {
+  for (const path of ['/', '/about', '/writing/ontology-grounded-rag', '/glossary/ontology']) {
     const { body } = await get(path)
     const person = jsonLd(body)
       .flatMap((graph) => graph['@graph'] ?? [])
@@ -133,12 +138,12 @@ test('the person entity is consistent, disambiguated and linked to known entitie
 test('the About page is the entity home', async () => {
   const { body } = await get('/about')
   assert.ok(body.includes('"@type":"ProfilePage"'))
-  assert.ok(body.includes('Deepak Kushwaha is an AI architect and the Chief Technology Officer of Metis Labs B.V.'))
+  assert.ok(body.includes(MASTER_BIO), 'About shows the master bio word for word')
   assert.match(body, /property="og:type" content="profile"/)
 })
 
 test('articles carry takeaways, an author link and entity annotations', async () => {
-  const { body } = await get('/blog/knowledge-graph-vs-vector-database')
+  const { body } = await get('/writing/knowledge-graph-vs-vector-database')
   assert.ok(body.includes('class="takeaways"'))
   assert.ok(body.includes('rel="author"'))
   assert.ok(body.includes('<table>'))
@@ -187,7 +192,7 @@ test('sitemap entries carry a last-modified date', () => {
 
 test('unknown URLs return 404', async () => {
   assert.equal((await get('/no-such-page')).status, 404)
-  assert.equal((await get('/blog/no-such-post')).status, 404)
+  assert.equal((await get('/writing/no-such-post')).status, 404)
 })
 
 test('security headers are set', async () => {
@@ -196,4 +201,84 @@ test('security headers are set', async () => {
   assert.equal(headers['x-content-type-options'], 'nosniff')
   assert.ok(headers['strict-transport-security'])
   assert.equal(headers['x-powered-by'], undefined)
+})
+
+const pages = await Promise.all(paths.map(async (path) => ({ path, body: (await get(path)).body })))
+const meta = (body, attr, name) => body.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1]
+
+test('every page has a unique title and meta description', () => {
+  for (const [label, read] of [
+    ['title', (body) => body.match(/<title>([^<]+)<\/title>/)?.[1]],
+    ['description', (body) => meta(body, 'name', 'description')],
+  ]) {
+    const seen = new Map()
+    for (const { path, body } of pages) {
+      const value = read(body)
+      assert.ok(value, `${path} has a ${label}`)
+      assert.ok(!seen.has(value), `${label} on ${path} duplicates ${seen.get(value)}: "${value}"`)
+      seen.set(value, path)
+    }
+  }
+})
+
+test('every page has Open Graph tags with an absolute 1200x630 image', () => {
+  for (const { path, body } of pages) {
+    for (const name of ['og:title', 'og:description', 'og:url', 'og:type']) assert.ok(meta(body, 'property', name), `${path} ${name}`)
+    const image = meta(body, 'property', 'og:image')
+    assert.ok(image?.startsWith(CANONICAL), `${path} og:image is absolute: ${image}`)
+    assert.equal(meta(body, 'property', 'og:image:width'), '1200', path)
+  }
+})
+
+test('every page links each profile with rel="me"', () => {
+  for (const { path, body } of pages) {
+    for (const host of ['linkedin.com', 'youtube.com', 'github.com']) {
+      assert.match(body, new RegExp(`<a href="https://(www\\.)?${host}[^"]*" rel="me noopener"`), `${path} footer links ${host}`)
+    }
+  }
+})
+
+test('the Person entity matches the master bio and employer', async () => {
+  const { body } = await get('/')
+  const person = jsonLd(body).flatMap((graph) => graph['@graph'] ?? []).find((node) => node['@type'] === 'Person')
+  assert.equal(person.name, 'Deepak Kushwaha')
+  assert.equal(person.jobTitle, 'AI Architect & CTO')
+  assert.equal(person.url, CANONICAL)
+  assert.equal(person.address.addressLocality, 'Bengaluru')
+  assert.equal(person.description, MASTER_BIO.replace('&amp;', '&'))
+  assert.ok(person.image.startsWith(CANONICAL))
+  const employer = jsonLd(body).flatMap((graph) => graph['@graph'] ?? []).find((node) => node['@id'] === person.worksFor['@id'])
+  assert.equal(employer['@type'], 'Organization')
+  assert.equal(employer.name, 'Metis Labs B.V.')
+  assert.equal(employer.address.addressCountry, 'NL')
+  assert.ok(person.sameAs.includes('https://www.youtube.com/@AIBeyondtheDemo'))
+  assert.ok(person.sameAs.includes('https://www.youtube.com/channel/UCpjIEnyEpoeLPr8yNJKNHZg'))
+  for (const url of person.sameAs) assert.ok(body.includes(`<link rel="me" href="${url}"/>`), `head rel=me for ${url}`)
+})
+
+test('articles are Markdown-built, self-canonical and have their own social card', async () => {
+  const path = '/writing/knowledge-graph-vs-vector-database'
+  const { body } = await get(path)
+  assert.match(body, new RegExp(`<link rel="canonical" href="${CANONICAL}${path}"`))
+  assert.ok(meta(body, 'property', 'og:image').startsWith(`${CANONICAL}${path}/opengraph-image`))
+  assert.ok(body.includes('<th scope="row">'), 'tables keep row headers')
+  const article = jsonLd(body).find((node) => node['@type'] === 'BlogPosting')
+  assert.equal(article.author['@id'], `${CANONICAL}/#person`)
+  assert.equal(article.url, `${CANONICAL}${path}`)
+  const card = await get(`${path}/opengraph-image`)
+  assert.equal(card.status, 200)
+  assert.equal(card.headers['content-type'], 'image/png')
+})
+
+test('the Building vs. Product series lists eight parts in order', async () => {
+  const res = await get('/writing/series/building-vs-product')
+  assert.equal(res.status, 200)
+  assert.ok(res.body.includes('Building vs. Product'))
+  const parts = [...res.body.matchAll(/Part (\d)</g)].map((match) => Number(match[1]))
+  assert.deepEqual(parts, [1, 2, 3, 4, 5, 6, 7, 8])
+  const series = jsonLd(res.body).find((node) => node['@type'] === 'CreativeWorkSeries')
+  assert.equal(series.author['@id'], `${CANONICAL}/#person`)
+  const listed = paths.includes('/writing/series/building-vs-product')
+  const noindex = /<meta name="robots" content="noindex/.test(res.body)
+  assert.ok(listed !== noindex, 'the series page is either in the sitemap or noindex, never both or neither')
 })

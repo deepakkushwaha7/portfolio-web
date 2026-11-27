@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 
-import { LEGACY_POST_REDIRECTS } from './content/posts'
+import { LEGACY_POST_REDIRECTS } from './content/redirects'
 import { REDIRECT_HOSTS, SITE_URL } from './lib/site'
 
 const nextConfig: NextConfig = {
@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // so the standalone server is emitted at .next/standalone/server.js everywhere.
   outputFileTracingRoot: __dirname,
   turbopack: { root: __dirname },
+  // Articles are Markdown read from disk; keep them in the standalone server's trace.
+  outputFileTracingIncludes: { '/*': ['./content/writing/**/*.md'] },
   poweredByHeader: false,
   reactStrictMode: true,
 
@@ -35,6 +37,10 @@ const nextConfig: NextConfig = {
       { source: '/Deepak2026resume.pdf', destination: '/Deepak-Kushwaha-Resume.pdf', permanent: true },
       { source: '/Deepak_Kushwaha_Resume_2026.docx', destination: '/Deepak-Kushwaha-Resume.pdf', permanent: true },
       ...legacyPosts,
+      // The writing section moved from /blog to /writing (Nov 2026). Listed after the
+      // legacy slugs so old .tech posts still go straight to their replacements.
+      { source: '/blog', destination: '/writing', permanent: true },
+      { source: '/blog/:slug', destination: '/writing/:slug', permanent: true },
     ]
   },
 

@@ -15,7 +15,7 @@ const agent = getOffer('ai-agent')
 const engagements = [partner, sprint, agent].filter((offer) => offer !== undefined)
 
 const DESCRIPTION =
-  'Hire Deepak Kushwaha, an AI architect and CTO with 4.5 years of AI in production. Agentic systems, knowledge graphs and ontology, RAG, and LLM cost governance. Fractional, by sprint or by project.'
+  'Hire Deepak Kushwaha, AI Architect & CTO at Metis Labs B.V. (The Branding Club), with 4.5 years of AI in production. Agentic systems, knowledge graphs and ontology, RAG, and LLM cost governance. Fractional, by sprint or by project.'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Hire an AI Architect — Fractional, Sprint or Project',
@@ -193,7 +193,7 @@ export default function AiArchitectPage() {
           <div className="sticky">
             <span className="eyebrow">Questions</span>
             <h2 className="h2">Hiring an AI architect.</h2>
-            <Link href="/blog/what-does-an-ai-architect-do" className="link-arrow">
+            <Link href="/writing/what-does-an-ai-architect-do" className="link-arrow">
               Guide: what an AI architect does <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>

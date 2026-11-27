@@ -10,7 +10,10 @@ Portfolio and services site for Deepak Kushwaha. A static Next.js 16 site with a
 | `frontend/content/offers.ts` | **Services and starting prices.** Change a price here and it updates every card, page and schema |
 | `frontend/content/expertise.ts` | Expertise pages (AI agents, knowledge graphs, RAG, LLMOps, AI-native engineering) |
 | `frontend/content/work.ts` | Case studies |
-| `frontend/content/posts.ts` | Articles, plus redirects for posts from the old site |
+| `frontend/content/writing/*.md` | Articles, one Markdown file each, served at `/writing/<file-name>`. Copy `_TEMPLATE.md` to start one |
+| `frontend/content/series.ts` | Article series (e.g. Building vs. Product) and their planned part titles |
+| `frontend/content/posts.ts` | Loads and validates the Markdown articles at build time |
+| `frontend/content/redirects.ts` | Redirects for posts from the old site |
 | `frontend/content/glossary.ts` | Glossary terms (one quotable definition each) |
 | `frontend/lib/entities.ts` | Wikipedia entity links used in structured data |
 | `frontend/lib/seo.ts` | Metadata and all JSON-LD: one `Person` node referenced by `@id` from every page |
@@ -63,7 +66,7 @@ Pushing to `main` on GitHub also deploys.
 - Paste Search Console and Bing Webmaster tokens into `VERIFICATION` in `frontend/lib/site.ts`.
 - After a content deploy, run `npm run indexnow` in `frontend/` to notify Bing (which also feeds ChatGPT search).
 - `/llms.txt` is the short index for AI assistants and `/llms-full.txt` is the whole site as Markdown. Both are generated from the content files.
-- When content changes, update `CONTENT_UPDATED` in `frontend/app/sitemap.ts` and the `updatedAt` of the edited article.
+- When content changes, update `CONTENT_UPDATED` in `frontend/app/sitemap.ts` and the `updated:` date in the edited article's front matter.
 
 ## Domain migration
 

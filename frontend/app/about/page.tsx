@@ -1,22 +1,25 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
 import { CASE_STUDIES } from '@/content/work'
 import { breadcrumbSchema, buildMetadata, profilePageSchema } from '@/lib/seo'
-import { ENTITY_STATEMENT, PERSON } from '@/lib/site'
+import { HAS_HEADSHOT } from '@/lib/headshot'
+import { DESCRIPTOR, MASTER_BIO, PERSON, PROFILES } from '@/lib/site'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'About Deepak Kushwaha — AI Architect & CTO at Metis Labs',
+  title: 'Deepak Kushwaha — AI Architect & CTO at Metis Labs B.V. (The Branding Club)',
+  absoluteTitle: true,
   description:
-    'Deepak Kushwaha is an AI architect and CTO of Metis Labs B.V. with 9+ years in software and 4.5 years building AI systems in production. Based in Bengaluru, working with clients worldwide.',
+    'Deepak Kushwaha is AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company, with 9+ years in software and 4.5 years building AI systems in production. Based in Bengaluru, working with clients worldwide.',
   path: '/about',
   type: 'profile',
   keywords: ['Deepak Kushwaha', 'Deepak Kushwaha CTO', 'Deepak Kushwaha Metis Labs', 'Deepak Kushwaha AI architect', 'AI architect Bengaluru', 'AI architect India'],
 })
 
-const PROFILE_UPDATED = '2026-11-25'
+const PROFILE_UPDATED = '2026-11-27'
 
 const SKILLS = [
   { group: 'AI architecture', items: ['Agentic & multi-agent systems', 'MCP', 'Knowledge graphs (Neo4j)', 'Taxonomy & ontology design', 'GraphRAG', 'RAG', 'Intent classification', 'SLMs', 'Fine-tuning'] },
@@ -36,16 +39,30 @@ export default function AboutPage() {
       <section className="page-hero">
         <div className="wrap">
           <Crumbs items={[{ name: 'Home', path: '/' }, { name: 'About' }]} />
-          <span className="eyebrow">
-            {PERSON.title} · {PERSON.city}, India
-          </span>
-          <h1 className="h1">
-            I design AI systems, lead the team that runs them, and still write code <em>every day</em>.
-          </h1>
-          <p className="lede">
-            I’m Deepak Kushwaha, Chief Technology Officer of Metis Labs B.V. in the Netherlands. Nine-plus years in
-            software, four and a half of them building AI systems that run in production.
-          </p>
+          <div className="about-hero">
+            <div>
+              <span className="eyebrow">
+                {PERSON.title} · {PERSON.city}, India
+              </span>
+              <h1 className="h1">
+                I design AI systems, lead the team that runs them, and still write code <em>every day</em>.
+              </h1>
+              <p className="lede">
+                I’m Deepak Kushwaha, AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. Nine-plus years in
+                software, four and a half of them building AI systems that run in production.
+              </p>
+            </div>
+            {HAS_HEADSHOT && (
+              <Image
+                src={PERSON.headshot}
+                alt={`${PERSON.name}, ${DESCRIPTOR}`}
+                width={520}
+                height={520}
+                className="headshot"
+                priority
+              />
+            )}
+          </div>
         </div>
       </section>
 
@@ -57,12 +74,16 @@ export default function AboutPage() {
             <a href="/Deepak-Kushwaha-Resume.pdf" className="link-arrow" download>
               Download resume (PDF) <ArrowUpRight size={16} aria-hidden="true" />
             </a>
-            <a href={PERSON.linkedin} className="link-arrow" rel="me noopener">
-              LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
+            <nav className="profile-links" aria-label="Profiles">
+              {PROFILES.map((profile) => (
+                <a key={profile.name} href={profile.url} className="link-arrow" rel="me noopener">
+                  {profile.name} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
           </div>
           <div className="prose">
-            <p className="entity-statement">{ENTITY_STATEMENT}</p>
+            <p className="entity-statement">{MASTER_BIO}</p>
             <p>
               At Metis Labs I report to the CEO and board and own technology strategy, architecture, security and
               delivery for two live SaaS products: BrandHub, a multi-tenant order management platform, and Koper, an

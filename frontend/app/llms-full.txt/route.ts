@@ -57,16 +57,10 @@ export function GET() {
 
   out.push('## Articles', '')
   for (const post of POSTS) {
-    out.push(`### ${post.title}`, `${SITE_URL}/blog/${post.slug} · Published ${post.publishedAt} · By ${PERSON.name}`, '')
-    out.push('Key takeaways:', ...post.takeaways.map((item) => `- ${item}`), '')
-    for (const block of post.body) {
-      if (block.type === 'h2') out.push(`#### ${block.text}`, '')
-      else if (block.type === 'ul') out.push(...block.items.map((item) => `- ${item}`), '')
-      else if (block.type === 'table') {
-        out.push(`| ${block.headers.join(' | ')} |`, `| ${block.headers.map(() => '---').join(' | ')} |`)
-        out.push(...block.rows.map((row) => `| ${row.join(' | ')} |`), '')
-      } else out.push(block.text, '')
-    }
+    out.push(`### ${post.title}`, `${SITE_URL}/writing/${post.slug} · Published ${post.publishedAt} · By ${PERSON.name}`, '')
+    if (post.takeaways.length) out.push('Key takeaways:', ...post.takeaways.map((item) => `- ${item}`), '')
+    // Demote the article's own headings below this document's ### article title.
+    out.push(post.markdown.replace(/^(#{1,3}) /gm, (_, hashes: string) => `${'#'.repeat(hashes.length + 2)} `), '')
   }
 
   return new Response(out.join('\n'), {

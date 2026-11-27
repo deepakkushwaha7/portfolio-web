@@ -3,7 +3,7 @@ import { ArrowUpRight, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react'
 
 import { EXPERTISE } from '@/content/expertise'
 import { OFFERS } from '@/content/offers'
-import { CONTACT, NAV_LINKS, PERSON, mailtoHref, telHref, whatsappHref } from '@/lib/site'
+import { CONTACT, DESCRIPTOR, NAV_LINKS, PERSON, PROFILES, mailtoHref, telHref, whatsappHref } from '@/lib/site'
 
 const WHATSAPP_GREETING = 'Hi Deepak, I found your website and would like to talk about a project.'
 
@@ -64,8 +64,8 @@ export function Footer() {
               <span>{PERSON.name}</span>
             </Link>
             <p className="muted" style={{ maxWidth: '34ch', fontSize: '0.94rem' }}>
-              AI architect and CTO. I design agentic systems, knowledge graphs and RAG, and build web and mobile
-              products at a price a founder can afford.
+              {DESCRIPTOR}, a Netherlands-based company. I design agentic systems, knowledge graphs and RAG, and
+              build web and mobile products at a price a founder can afford.
             </p>
           </div>
           <div>
@@ -102,16 +102,13 @@ export function Footer() {
                   WhatsApp
                 </a>
               </li>
-              <li>
-                <a href={PERSON.linkedin} rel="me noopener">
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href={PERSON.github} rel="me noopener">
-                  GitHub
-                </a>
-              </li>
+              {PROFILES.map((profile) => (
+                <li key={profile.name}>
+                  <a href={profile.url} rel="me noopener">
+                    {profile.name}
+                  </a>
+                </li>
+              ))}
               <li>
                 <Link href="/mock-interview">Mock interviews</Link>
               </li>

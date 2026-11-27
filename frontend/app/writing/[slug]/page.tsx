@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 
 import { ContactBand, Crumbs, JsonLd } from '@/components/Chrome'
+import { VideoEmbed } from '@/components/VideoEmbed'
 import { getExpertise } from '@/content/expertise'
-import { POSTS, getPost } from '@/content/posts'
+import { POSTS, getPost, seriesParts } from '@/content/posts'
+import { getSeries } from '@/content/series'
 import { articleSchema, breadcrumbSchema, buildMetadata } from '@/lib/seo'
 import { ENTITY_STATEMENT, PERSON } from '@/lib/site'
 
@@ -24,23 +26,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildMetadata({
     title: post.title,
     description: post.description,
-    path: `/blog/${post.slug}`,
+    // Every article is canonical to its own URL on this domain, so copies
+    // syndicated to Medium or LinkedIn credit this page.
+    path: `/writing/${post.slug}`,
     keywords: post.keywords,
     type: 'article',
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
+    image: `/writing/${post.slug}/opengraph-image`,
   })
 }
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-export default async function PostPage({ params }: Props) {
+export default async function ArticlePage({ params }: Props) {
   const { slug } = await params
   const post = getPost(slug)
   if (!post) notFound()
 
-  const expertise = getExpertise(post.relatedExpertise)
+  const expertise = post.relatedExpertise ? getExpertise(post.relatedExpertise) : undefined
+  const series = post.series ? getSeries(post.series.slug) : undefined
+  const parts = series ? seriesParts(series.slug) : []
+  const next = post.series ? parts.find((part) => part.part === post.series!.part + 1) : undefined
 
   return (
     <>
@@ -48,15 +56,27 @@ export default async function PostPage({ params }: Props) {
       <JsonLd
         data={breadcrumbSchema([
           { name: 'Home', path: '/' },
-          { name: 'Writing', path: '/blog' },
-          { name: post.title, path: `/blog/${post.slug}` },
+          { name: 'Writing', path: '/writing' },
+          ...(series ? [{ name: series.title, path: `/writing/series/${series.slug}` }] : []),
+          { name: post.title, path: `/writing/${post.slug}` },
         ])}
       />
 
       <article>
         <header className="page-hero">
           <div className="wrap">
-            <Crumbs items={[{ name: 'Home', path: '/' }, { name: 'Writing', path: '/blog' }, { name: post.category }]} />
+            <Crumbs
+              items={[
+                { name: 'Home', path: '/' },
+                { name: 'Writing', path: '/writing' },
+                series ? { name: series.title, path: `/writing/series/${series.slug}` } : { name: post.category },
+              ]}
+            />
+            {series && post.series && (
+              <span className="eyebrow">
+                {series.title} · Part {post.series.part} of {series.parts.length}
+              </span>
+            )}
             <h1 className="h1" style={{ maxWidth: '22ch' }}>
               {post.title}
             </h1>
@@ -79,58 +99,32 @@ export default async function PostPage({ params }: Props) {
         <section className="section tight">
           <div className="wrap">
             <div className="prose">
-              <aside className="takeaways" aria-label="Key takeaways">
-                <h2>Key takeaways</h2>
-                <ul>
-                  {post.takeaways.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </aside>
-              {post.body.map((block, index) => {
-                if (block.type === 'h2') return <h2 key={index}>{block.text}</h2>
-                if (block.type === 'quote') return <blockquote key={index}>{block.text}</blockquote>
-                if (block.type === 'table')
-                  return (
-                    <div key={index} className="table-wrap">
-                      <table>
-                        <thead>
-                          <tr>
-                            {block.headers.map((header, cell) => (
-                              <th key={cell} scope="col">
-                                {header}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {block.rows.map((row) => (
-                            <tr key={row[0]}>
-                              {row.map((value, cell) =>
-                                cell === 0 ? (
-                                  <th key={cell} scope="row">
-                                    {value}
-                                  </th>
-                                ) : (
-                                  <td key={cell}>{value}</td>
-                                ),
-                              )}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )
-                if (block.type === 'ul')
-                  return (
-                    <ul key={index}>
-                      {block.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )
-                return <p key={index}>{block.text}</p>
-              })}
+              {post.youtubeId && <VideoEmbed id={post.youtubeId} title={post.title} />}
+              {post.takeaways.length > 0 && (
+                <aside className="takeaways" aria-label="Key takeaways">
+                  <h2>Key takeaways</h2>
+                  <ul>
+                    {post.takeaways.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
+              {/* Markdown from content/writing/, written by the site owner and rendered at build time. */}
+              <div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
+              {series && (
+                <p>
+                  {next?.post ? (
+                    <Link href={`/writing/${next.post.slug}`} className="link-arrow">
+                      Next in {series.title}: {next.post.title} <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <Link href={`/writing/series/${series.slug}`} className="link-arrow">
+                      All parts of {series.title} <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  )}
+                </p>
+              )}
               {expertise && (
                 <p>
                   <Link href={`/expertise/${expertise.slug}`} className="link-arrow">

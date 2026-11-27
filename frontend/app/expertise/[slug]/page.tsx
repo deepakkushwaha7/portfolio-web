@@ -155,7 +155,7 @@ export default async function ExpertisePage({ params }: Props) {
               Read the Metis Labs case study <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             {articles.map((post) => (
-              <Link key={post.slug} href={`/blog/${post.slug}`} className="link-arrow">
+              <Link key={post.slug} href={`/writing/${post.slug}`} className="link-arrow">
                 Article: {post.title} <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
             ))}

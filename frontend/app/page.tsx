@@ -16,7 +16,7 @@ const lowestPrice = Math.min(...OFFERS.map((offer) => offer.priceUSD))
 export const metadata: Metadata = buildMetadata({
   title: 'Deepak Kushwaha — AI Architect for Agents, Knowledge Graphs & RAG',
   absoluteTitle: true,
-  description: `AI architect and CTO with 9+ years in software. I design agentic systems, ontology-grounded RAG and knowledge graphs, and build web apps, mobile apps and AI agents from ${formatUSD(lowestPrice)}.`,
+  description: `AI Architect & CTO at Metis Labs B.V. (The Branding Club), with 9+ years in software. I design agentic systems, ontology-grounded RAG and knowledge graphs, and build web apps, mobile apps and AI agents from ${formatUSD(lowestPrice)}.`,
   path: '/',
   keywords: [
     'Deepak Kushwaha',
@@ -43,7 +43,7 @@ const STATS = [
 const HOME_FAQS = [
   {
     q: 'Who is Deepak Kushwaha?',
-    a: 'Deepak Kushwaha is an AI architect and the Chief Technology Officer of Metis Labs B.V. in the Netherlands, based in Bengaluru, India. He has 9+ years in software and 4.5 years building AI systems in production, and specialises in agentic and multi-agent systems, knowledge graphs and ontology design, production RAG and cost-governed LLM platforms.',
+    a: 'Deepak Kushwaha is AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. He is based in Bengaluru, India, has 9+ years in software and 4.5 years building AI systems in production, and specialises in agentic and multi-agent systems, knowledge graphs and ontology design, production RAG and cost-governed LLM platforms.',
   },
   {
     q: 'What can I hire Deepak for?',
@@ -82,7 +82,7 @@ export default function HomePage() {
               AI that <em>knows</em> your business. Products that <em>ship</em>.
             </h1>
             <p className="lede">
-              I’m Deepak, CTO at Metis Labs. I design AI agents, knowledge graphs and RAG systems for companies that
+              I’m Deepak, AI Architect & CTO at Metis Labs B.V. (The Branding Club), a Netherlands-based company. I design AI agents, knowledge graphs and RAG systems for companies that
               need them to work in production, and I build web and mobile products from {formatUSD(lowestPrice)}.
             </p>
             <div className="btn-row">

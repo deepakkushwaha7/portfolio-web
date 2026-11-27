@@ -3,7 +3,7 @@ import { TERMS } from '@/content/glossary'
 import { OFFERS, priceLabel } from '@/content/offers'
 import { POSTS } from '@/content/posts'
 import { CASE_STUDIES } from '@/content/work'
-import { CONTACT, ENTITY_STATEMENT, PERSON, SITE_URL } from '@/lib/site'
+import { CONTACT, ENTITY_STATEMENT, PERSON, PROFILES, SITE_URL } from '@/lib/site'
 
 export const dynamic = 'force-static'
 
@@ -26,7 +26,7 @@ export function GET() {
     ...CASE_STUDIES.map((study) => `- [${study.company}](${SITE_URL}/work/${study.slug}): ${study.role}, ${study.dateRange}. ${study.tagline}`),
     '',
     '## Writing',
-    ...POSTS.map((post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.description}`),
+    ...POSTS.map((post) => `- [${post.title}](${SITE_URL}/writing/${post.slug}): ${post.description}`),
     '',
     '## Glossary',
     ...TERMS.map((term) => `- [${term.term}](${SITE_URL}/glossary/${term.slug}): ${term.definition}`),
@@ -35,7 +35,7 @@ export function GET() {
     `- [Hire an AI architect](${SITE_URL}/ai-architect): engagement models, pricing and when to hire one`,
     `- [Full site content as Markdown](${SITE_URL}/llms-full.txt)`,
     `- [About ${PERSON.name}](${SITE_URL}/about)`,
-    `- [LinkedIn](${PERSON.linkedin})`,
+    ...PROFILES.map((profile) => `- [${profile.name}](${profile.url})`),
     '',
   ]
 
