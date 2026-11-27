@@ -66,6 +66,25 @@ export default function WritingIndex() {
       <section className="section tight">
         <div className="wrap">
           <div className="rows">
+            <Link href="/ai-learning-tree" className="row reveal">
+              <div>
+                <p className="row-meta" style={{ marginTop: 0 }}>
+                  Interactive · 3D map
+                </p>
+              </div>
+              <div className="stack" style={{ gap: 8 }}>
+                <h2 className="row-title">The AI Learning Tree</h2>
+                <p>The whole AI field as one tree, from mathematics to production AI systems, with what to learn first and the best free link for each part.</p>
+              </div>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section tight">
+        <div className="wrap">
+          <div className="rows">
             {POSTS.map((post) => (
               <Link key={post.slug} href={`/writing/${post.slug}`} className="row reveal">
                 <div>

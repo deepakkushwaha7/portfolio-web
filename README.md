@@ -14,6 +14,7 @@ Portfolio and services site for Deepak Kushwaha. A static Next.js 16 site with a
 | `frontend/content/series.ts` | Article series (e.g. Building vs. Product) and their planned part titles |
 | `frontend/content/posts.ts` | Loads and validates the Markdown articles at build time |
 | `frontend/content/redirects.ts` | Redirects for posts from the old site |
+| `frontend/content/ai-learning-tree.data.ts` | Every node on `/ai-learning-tree`: name, kind, two-sentence summary, icon, prerequisites and links. Adding a node needs no code change |
 | `frontend/content/glossary.ts` | Glossary terms (one quotable definition each) |
 | `frontend/lib/entities.ts` | Wikipedia entity links used in structured data |
 | `frontend/lib/seo.ts` | Metadata and all JSON-LD: one `Person` node referenced by `@id` from every page |

@@ -6,6 +6,7 @@ import { OFFERS } from '@/content/offers'
 import { POSTS, seriesIsReady } from '@/content/posts'
 import { SERIES } from '@/content/series'
 import { CASE_STUDIES } from '@/content/work'
+import { TREE_UPDATED } from '@/content/ai-learning-tree.data'
 import { SITE_URL } from '@/lib/site'
 
 type Entry = MetadataRoute.Sitemap[number]
@@ -41,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...POSTS.map((post) => page(`/writing/${post.slug}`, 0.8, 'monthly', post.updatedAt)),
     // A series page is listed once every part has a title; until then it is noindex.
     ...SERIES.filter((series) => seriesIsReady(series.slug)).map((series) => page(`/writing/series/${series.slug}`, 0.8, 'weekly')),
+    page('/ai-learning-tree', 0.8, 'monthly', TREE_UPDATED),
     page('/glossary', 0.8, 'monthly', GLOSSARY_UPDATED),
     ...TERMS.map((term) => page(`/glossary/${term.slug}`, 0.7, 'monthly', GLOSSARY_UPDATED)),
     page('/mock-interview', 0.6),

@@ -27,6 +27,7 @@ export function GET() {
     '',
     '## Writing',
     ...POSTS.map((post) => `- [${post.title}](${SITE_URL}/writing/${post.slug}): ${post.description}`),
+    `- [The AI Learning Tree](${SITE_URL}/ai-learning-tree): the AI field as one tree, from mathematics to production AI systems, with what to learn first and a free link for each part`,
     '',
     '## Glossary',
     ...TERMS.map((term) => `- [${term.term}](${SITE_URL}/glossary/${term.slug}): ${term.definition}`),

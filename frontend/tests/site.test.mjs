@@ -329,3 +329,44 @@ test('AI system design article renders its diagrams, code and links to the deep 
   const full = await get('/llms-full.txt')
   assert.ok(full.body.includes('[Figure: Three diagrams of the same business'), 'diagrams are described in the full-text file')
 })
+
+test('AI Learning Tree: the outline, links and schema are in the HTML without JavaScript', async () => {
+  const path = '/ai-learning-tree'
+  assert.ok(paths.includes(path), 'listed in the sitemap')
+  const { status, body } = await get(path)
+  assert.equal(status, 200)
+  assert.ok(body.includes('<title>The AI Learning Tree: from machine learning to production AI systems</title>'))
+  assert.equal(meta(body, 'property', 'og:image'), `${CANONICAL}${path}/opengraph-image`)
+
+  // Every node is in the outline once, under a unique id.
+  const ids = [...body.matchAll(/ id="o-([a-z0-9-]+)"/g)].map((match) => match[1])
+  assert.ok(ids.length >= 150, `the outline lists the whole tree (${ids.length} nodes)`)
+  assert.equal(new Set(ids).size, ids.length, 'node ids are unique')
+  for (const id of ['foundations', 'machine-learning', 'rag', 'mcp', 'llmops', 'ai-system-design']) {
+    assert.ok(ids.includes(id), `outline includes ${id}`)
+    assert.ok(body.includes(`href="#${id}"`), `${id} can be linked to`)
+  }
+
+  // External links open in a new tab and never hand over the opener.
+  const external = [...body.matchAll(/<a href="(https?:\/\/[^"]+)" target="_blank" rel="([^"]+)"/g)]
+  assert.ok(external.length >= 150, `learning links are rendered (${external.length})`)
+  assert.ok(external.every(([, , rel]) => rel.split(' ').includes('noopener')))
+  assert.ok(!/<a href="https?:\/\/[^"]+" target="_blank"(?! rel=)/.test(body), 'no new-tab link without rel')
+
+  // Icons come from one sprite; nothing is fetched from an icon CDN.
+  assert.ok(body.includes('<symbol id="ti-si-pytorch"'), 'tool logos are inlined')
+  assert.ok(!/cdn\.simpleicons|unpkg\.com|jsdelivr/.test(body), 'no icon CDN')
+
+  const nodes = jsonLd(body)
+  const resource = nodes.find((node) => node['@type'] === 'LearningResource')
+  assert.equal(resource.author['@id'], `${CANONICAL}/#person`)
+  assert.equal(resource.isAccessibleForFree, true)
+  const list = nodes.find((node) => node['@type'] === 'ItemList')
+  assert.equal(list.numberOfItems, 10, 'ten main branches')
+
+  assert.ok(/Last updated <time dateTime="\d{4}-\d{2}-\d{2}"/.test(body) || /Last updated.*<time datetime="\d{4}-\d{2}-\d{2}"/.test(body), 'visible last-updated date')
+  assert.ok(body.includes('Suggest a node'))
+
+  const writing = await get('/writing')
+  assert.ok(writing.body.includes('href="/ai-learning-tree"'), 'linked from the Writing page')
+})
