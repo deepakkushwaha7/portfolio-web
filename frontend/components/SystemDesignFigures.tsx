@@ -35,10 +35,10 @@ import {
  * (globals.css, "System design figures"). All example data is fictional.
  */
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>
-const at = (i: number): Vars => ({ '--i': i })
+export type Vars = CSSProperties & Record<`--${string}`, string | number>
+export const at = (i: number): Vars => ({ '--i': i })
 
-function Card({
+export function Card({
   icon: Icon,
   title,
   note,
@@ -65,7 +65,7 @@ function Card({
   )
 }
 
-function Down({ i, children }: { i: number; children?: ReactNode }) {
+export function Down({ i, children }: { i: number; children?: ReactNode }) {
   return (
     <div className="sd-down sd-step" style={at(i)}>
       <ArrowDown size={16} aria-hidden="true" />

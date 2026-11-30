@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { AnimateOnView } from '@/components/AnimateOnView'
+import { HARNESS_FIGURES } from '@/components/HarnessFigures'
 import { SYSTEM_DESIGN_FIGURES } from '@/components/SystemDesignFigures'
 import { FIGURES, type FigureName } from '@/content/figures'
 
@@ -223,6 +224,7 @@ const COMPONENTS: Record<FigureName, () => React.JSX.Element> = {
   funnel: Funnel,
   years: Years,
   ...SYSTEM_DESIGN_FIGURES,
+  ...HARNESS_FIGURES,
 }
 
 export function ArticleFigure({ name }: { name: FigureName }) {

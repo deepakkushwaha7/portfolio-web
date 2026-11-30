@@ -68,6 +68,36 @@ export const FIGURES = {
       'A release gate. A prompt change runs through an evaluation suite of golden questions and is compared with the last release. Accuracy rises from 91% to 92%, cost per answer falls from $0.012 to $0.009, and p95 latency rises from 2.1 to 2.3 seconds, within tolerance. Groundedness falls from 96% to 89%, so the change is blocked and does not ship.',
     caption: 'Evaluation is the release gate. Cheaper and faster does not ship if it is less grounded. Illustrative numbers.',
   },
+  'harness-anatomy': {
+    label:
+      'The anatomy of an agent. The model sits outside the harness. The harness contains an interface layer (terminal, IDE, SDK, server), an agent loop at the centre, six subsystems around it: LLM integration, tools and actions, memory and context, safety and permissions, orchestration, extensibility, and a session layer for transcripts, resume and fork.',
+    caption: 'Agent = model + harness. Seven subsystems around one loop, after Barbaste et al. (2026).',
+  },
+  'harness-stack': {
+    label:
+      'Two setups compared. Left, a harness on a harness: my own loop with its own permissions, memory and retries wraps Claude Code driven through its SDK, which already has a loop, permissions, memory and sub-agents. Result: two ideas of done, two permission systems, two drifting memories and split traces. Right, one harness made visible: Claude Code or the Agent SDK is the only loop, my configuration lives inside it as context files, hooks, skills and agent definitions, and Phoenix runs locally showing every agent and tool call. Result: one stop condition, one permission system, the whole run in one view.',
+    caption: 'What I built first, and what I kept. The second loop added nothing the first did not already do.',
+  },
+  'two-buttons': {
+    label:
+      'The same request, add a Save button to the profile form, is built twice by a builder agent. Without a design system, Monday produces a green button with a 6px radius and Thursday a teal pill with larger padding. With tokens and one Button component, both runs produce the same button.',
+    caption: 'Same agent, same request, two products. The fix is not a better prompt; it is one component. Fictional example.',
+  },
+  'prompt-vs-code': {
+    label:
+      'Two ways to protect the evals folder. Rule in the prompt: a context file says never modify files in evals; the agent edits evals/apply.test.ts and the change is allowed, because nothing checked the sentence. Rule in code: a PreToolUse hook protects evals, CLAUDE.md and .claude; the same edit is blocked with exit code 2, and the agent proposes the change in its summary instead.',
+    caption: 'A prompt is a wish. A hook is a mechanism. Fictional example.',
+  },
+  foundations: {
+    label:
+      'The harness and its agents read from four foundations. 1 Design system: tokens and components, fixes same request two products. 2 Ontology: defined concepts with one name each, fixes no shared meaning. 3 Knowledge graph: connected facts, fixes shared meaning and gives the reviewer ground truth. 4 Evals and enforced limits: a release gate plus permissions and budgets in code, fixes blind review, prompt-only rules and runaway loops. Together they make the product.',
+    caption: 'The harness is plumbing. These four are what the agents need to agree.',
+  },
+  'harness-decision': {
+    label:
+      'A decision path. Are you building on a coding agent or its SDK? Yes: configure it, do not wrap it. No: is the agent itself what your users run? Yes: build a harness, starting from a 100-line loop. No: use an agent SDK. Either way, next: traces first, then ontology, design system, evals and enforced limits.',
+    caption: 'Most teams are on the left branch. Few need to build a loop at all.',
+  },
 } as const
 
 export type FigureName = keyof typeof FIGURES
