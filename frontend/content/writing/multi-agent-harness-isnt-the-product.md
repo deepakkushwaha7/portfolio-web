@@ -1,7 +1,7 @@
 ---
 title: "Your multi-agent harness isn't the product"
 description: A harness is the runtime around a model, and you likely have one already. Multi-agent systems fail on missing meaning, facts and limits.
-date: 2026-11-30
+date: 2026-12-01
 category: AI agents
 expertise: ai-agents
 # video: https://www.youtube.com/watch?v=XXXXXXXXXXX   # add when the video is live; it embeds at the top
