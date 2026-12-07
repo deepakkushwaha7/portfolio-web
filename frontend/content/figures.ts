@@ -98,6 +98,52 @@ export const FIGURES = {
       'A decision path. Are you building on a coding agent or its SDK? Yes: configure it, do not wrap it. No: is the agent itself what your users run? Yes: build a harness, starting from a 100-line loop. No: use an agent SDK. Either way, next: traces first, then ontology, design system, evals and enforced limits.',
     caption: 'Most teams are on the left branch. Few need to build a loop at all.',
   },
+  'agent-stack': {
+    label:
+      'An exploded stack of ten layers, from top to bottom, each with open-source options. 01 Client: web, mobile, API; Next.js and React. 02 API gateway and identity: auth, rate limits, quotas; Kong and Keycloak. 03 Agent orchestration: the harness; LangGraph and Temporal. 04A Model gateway: routing, fallback, budgets; LiteLLM and Envoy. 04B Context and data: hybrid RAG, SQL, memory; PostgreSQL and Qdrant. 05 Model inference: self-hosted models on GPUs; vLLM and Kubernetes. 06 Tools and execution: MCP, APIs, browser, sandboxes; FastMCP and Playwright. 07 Security and guardrails: policy checks, injection defence; NeMo Guardrails and OPA. 08 Quality and observability: traces, metrics, evals; Langfuse and OpenTelemetry. 09 Continuous improvement: failures to datasets to CI/CD; MLflow and Argo CD. Stages 05 and 09 are marked add when measured; the rest are needed from day one. Stages 03, 04A, 04B and 06 are highlighted as the agent core covered in this article.',
+    caption:
+      'The production stack around the agent. Highlighted: the agent core this article covers. "Day one" means the stage, not the tool; the tools are options, not recommendations.',
+  },
+  'agent-blueprint': {
+    label:
+      'The architecture of a production AI agent. A request with a session and a verified user enters the harness. Inside the harness five parts run in a loop: control flow, state and memory, context assembler, reasoning engine and tool executor, repeating observe, assemble, reason, act, update until an answer or a limit. The harness reads and writes three foundations: memory and knowledge in four tiers, an ontology of types, relationships, states and tool scopes, and tools and systems such as orders, payments, a CRM and SQL views.',
+    caption: 'The whole agent on one page. The model is one box; everything else is yours to build.',
+  },
+  'memory-tiers': {
+    label:
+      'Four memory tiers. 1 Hot working state: step, intent, entity IDs and a short summary, kept in process memory and one Postgres row that expires with the session. 2 Checkpoints and traces: one row per step with large payloads stored as a link, in Postgres and object storage, traces kept 14 to 30 days. 3 Knowledge and graph: policies as embeddings and entities as a graph, in pgvector and graph tables, written by pipelines rather than chat. 4 Learned memory: distilled facts per user, one row per key, upserted after the turn. Below: mutable status always comes from a live tool; stable signal comes from learned memory.',
+    caption: 'Split data by how long it lives and how often it is read. Retention periods are examples, not rules.',
+  },
+  'ontology-hub': {
+    label:
+      'An ontology file for refunds defines the types User, Order, Refund and PaymentMethod, and the refund states requested, approved, processing at bank and settled. It feeds four places: the knowledge graph, where a fact such as Company PLACED Order is rejected; the context assembler, which resolves "my refund" to RFD-5512; tool contracts, such as issue_refund writes Refund; and business rules, where a transition from settled back to approved is refused.',
+    caption: 'One file of meaning, four consumers. Change it once and the graph, prompts, tools and rules move together. Fictional example data.',
+  },
+  'tool-gate': {
+    label:
+      'The model asks for get_refund_details with order ORD-8841 and user usr_77. From here deterministic code runs with no model. Identity: the user comes from the verified session, usr_42, and usr_77 is ignored. Schema: the order ID matches the format. Policy: a read tool scoped to the user\'s own orders, within rate limits. Idempotency: applies only to writes. Execute: a select from the refund view for usr_42 returns one row. The result goes back to the model as a small structure: processing at bank, 2,499 rupees, expected 11 December 2026.',
+    caption: 'The model proposes; code disposes. A wrong or injected user ID never reaches the database. Fictional example data.',
+  },
+  'harness-loop': {
+    label:
+      'The harness loop: Observe, load state and memory; Assemble, build the prompt within budget; Reason, the model returns an answer or a tool call; Act, run the tool through the gates; Update, add the result and write a checkpoint. A return path goes from Update back to Assemble while no exit condition is met. The loop stops on a final answer, the step limit, the token or spend budget, a needed approval, or an unrecoverable error. Limits are set by the caller, never by the model.',
+    caption: 'Every harness runs this loop, whatever it is called. The exits matter as much as the steps.',
+  },
+  'refund-trace': {
+    label:
+      'A trace of the refund request "Refund my order ORD-8841, it arrived damaged" from usr_42. Observe: session sess_901, no learned memory for refunds. Iteration 1: the model calls get_order; the tool returns delivered three days ago, 2,499 rupees; checkpoint 1. Iteration 2: the model calls check_refund_eligibility for a damaged item; a rule in code, within 7 days and under 5,000 rupees, auto-approves; eligible. Iteration 3: the model calls issue_refund; with idempotency key refund:ORD-8841 the refund RFD-5512 is approved; checkpoint 3. Iteration 4: final answer, refund approved, 3 to 5 working days to UPI. After the turn, learned memory records the preferred refund channel as UPI. The model decided the steps; code enforced identity, the 7-day window, the 5,000-rupee limit and no double refund.',
+    caption: 'Four iterations, three decisions by the model, every check by code. Fictional example data.',
+  },
+  'harness-shapes': {
+    label:
+      'Five shapes of harness. State machine: retrieve, reason and tool in a loop, respond; fits strict paths, retries and approval pauses. Roles and tasks: researcher, writer, reviewer; fits internal pipelines with clear roles. Conversation: agents talk and a selector picks the next speaker; fits code-and-debug loops and exploration. Agent SDK: the provider\'s loop plus your tools, hooks and permissions; fits a proven loop you configure. Custom: your loop, Postgres checkpoints and your gates; fits when the loop is the product.',
+    caption: 'Harnesses differ mainly in how they model control flow. Choose the shape that matches your path.',
+  },
+  'cost-cascade': {
+    label:
+      'A cascade of requests. All requests reach rules and cache, where known questions are answered with no model call. Fewer reach workflows, where known paths run as code and a model is called only for judgement. Fewer still reach a small model for classification, extraction and formatting. The fewest reach a frontier model for planning and unusual cases. Two controls apply to every run: caps on steps, tokens per run and spend per tenant, and small, stable prompts that send IDs instead of documents and put fixed parts first so they cache.',
+    caption: 'Each step down costs more, so fewer requests should reach it. The shares are illustrative: measure your own traffic.',
+  },
 } as const
 
 export type FigureName = keyof typeof FIGURES

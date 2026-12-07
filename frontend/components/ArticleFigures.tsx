@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 
+import { AGENT_FIGURES } from '@/components/AgentFigures'
 import { AnimateOnView } from '@/components/AnimateOnView'
 import { HARNESS_FIGURES } from '@/components/HarnessFigures'
 import { SYSTEM_DESIGN_FIGURES } from '@/components/SystemDesignFigures'
@@ -225,6 +226,7 @@ const COMPONENTS: Record<FigureName, () => React.JSX.Element> = {
   years: Years,
   ...SYSTEM_DESIGN_FIGURES,
   ...HARNESS_FIGURES,
+  ...AGENT_FIGURES,
 }
 
 export function ArticleFigure({ name }: { name: FigureName }) {
